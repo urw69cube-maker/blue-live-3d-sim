@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BLUE LIVE 広島 3D立体＆目線シミュレーター Pro</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <title>BLUE LIVE 広島 3D立体＆目線シミュレーター</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -16,8 +17,8 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #070b14;
-      color: #f1f5f9;
+      background: #181a1f;
+      color: #f3f4f6;
       font-family: 'Inter', 'Noto Sans JP', sans-serif;
       user-select: none;
     }
@@ -32,38 +33,38 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
+      height: 5px;
       border-radius: 999px;
-      background: #1e293b;
+      background: #323640;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #0f172a;
+      background: #e2c799;
+      border: 2px solid #181a1f;
       cursor: pointer;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      box-shadow: 0 0 0 2px rgba(226, 199, 153, 0.3);
     }
     input[type="range"]::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #0f172a;
+      background: #e2c799;
+      border: 2px solid #181a1f;
       cursor: pointer;
     }
     .panel-scroll::-webkit-scrollbar { width: 5px; }
     .panel-scroll::-webkit-scrollbar-track { background: transparent; }
-    .panel-scroll::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    .panel-scroll::-webkit-scrollbar-thumb { background: #3f4450; border-radius: 999px; }
     .glass-panel {
-      background: rgba(12, 18, 34, 0.86);
+      background: rgba(24, 26, 31, 0.88);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.11);
     }
     #pip-frame {
       position: fixed;
@@ -72,9 +73,9 @@
       width: 264px;
       height: 158px;
       z-index: 15;
-      border-radius: 14px;
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      border-radius: 12px;
+      border: 1.5px solid rgba(226, 199, 153, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
       pointer-events: none;
       overflow: hidden;
     }
@@ -82,7 +83,6 @@
       #pip-frame {
         width: 184px;
         height: 112px;
-        top: 108px;
       }
     }
   </style>
@@ -90,52 +90,52 @@
 <body>
   <div id="canvas-container"></div>
 
-  <!-- Top Bar: Quick Camera Switcher, Compare A/B, PiP Toggle & Panel Toggle -->
-  <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+  <!-- Top Bar -->
+  <header id="top-header" class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
     <div class="glass-panel rounded-xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto shadow-lg">
-      <div class="w-2.5 h-2.5 rounded-full bg-pink-400 shadow-[0_0_8px_#f472b6]"></div>
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-200/90"></div>
       <div>
-        <h1 class="text-xs sm:text-sm font-bold tracking-tight text-white leading-tight">BLUE LIVE 広島 3D目線シミュレーター</h1>
-        <p class="text-[10px] text-slate-400 leading-tight">実寸CAD再現 (14.48m × 15.0m / ステージH=760mm / 全14卓94名)</p>
+        <h1 class="text-xs sm:text-sm font-bold tracking-tight text-stone-100 leading-tight">BLUE LIVE 広島 3D目線シミュレーター</h1>
+        <p class="text-[10px] text-stone-400 leading-tight">実寸CAD再現 (14.48m × 15.0m / ステージH=760mm / 全14卓94名)</p>
       </div>
     </div>
 
     <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap">
       <!-- Instant A/B Before-After Compare -->
       <div class="glass-panel rounded-xl p-1 flex items-center gap-1 shadow-lg" title="図面どおり(0mm)と後退案をワンクリック比較">
-        <button id="cmp-a-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors bg-sky-500 text-slate-950">A: 図面 0mm</button>
-        <button id="cmp-b-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors text-slate-300 hover:bg-slate-800">B: 案 +600mm</button>
+        <button id="cmp-a-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors bg-stone-200 text-stone-900">A: 図面 0mm</button>
+        <button id="cmp-b-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors text-stone-300 hover:bg-stone-800">B: 案 +600mm</button>
       </div>
 
       <!-- Camera Buttons -->
       <div class="glass-panel rounded-xl p-1 flex items-center gap-1 shadow-lg overflow-x-auto max-w-full">
-        <button data-cam="orbit" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors bg-sky-500 text-slate-950">全体俯瞰</button>
-        <button data-cam="side" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-slate-300 hover:bg-slate-800">真横断面</button>
-        <button data-cam="seated" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-slate-300 hover:bg-slate-800">着席目線</button>
-        <button data-cam="standing" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-slate-300 hover:bg-slate-800">立ち見目線</button>
-        <button data-cam="skip" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-slate-300 hover:bg-slate-800">段差+60cm</button>
-        <button data-cam="stage" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-slate-300 hover:bg-slate-800">演者目線</button>
+        <button data-cam="orbit" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors bg-stone-200 text-stone-900">全体俯瞰</button>
+        <button data-cam="side" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">真横断面</button>
+        <button data-cam="seated" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">着席目線</button>
+        <button data-cam="standing" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">立ち見目線</button>
+        <button data-cam="skip" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">段差+60cm</button>
+        <button data-cam="stage" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">演者目線</button>
       </div>
 
       <!-- PiP Toggle -->
-      <button id="toggle-pip-btn" class="glass-panel rounded-xl px-2.5 py-2 text-xs font-semibold text-sky-300 hover:bg-slate-800 transition-colors flex items-center gap-1.5 shadow-lg" title="2画面ワイプの表示切替">
+      <button id="toggle-pip-btn" class="glass-panel rounded-xl px-2.5 py-2 text-xs font-semibold text-amber-200 hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-lg" title="2画面ワイプの表示切替">
         <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
         <span class="hidden md:inline">ワイプ</span>
       </button>
 
       <!-- Settings Panel Toggle -->
-      <button id="toggle-panel-btn" class="glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors flex items-center gap-1.5 shadow-lg" title="設定パネルを開閉">
-        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-sky-400"></i>
+      <button id="toggle-panel-btn" class="glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-stone-200 hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-lg" title="設定パネルを開閉">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-200"></i>
         <span class="hidden sm:inline">設定</span>
       </button>
     </div>
   </header>
 
-  <!-- Picture-in-Picture (PiP) Overlay Frame (Renders Seated Eye View or Mini-Map via WebGL Scissor) -->
+  <!-- Picture-in-Picture (PiP) Overlay Frame -->
   <div id="pip-frame">
-    <div class="absolute top-0 inset-x-0 px-2.5 py-1 bg-slate-950/75 backdrop-blur-sm flex items-center justify-between border-b border-slate-700/50 pointer-events-auto">
-      <span id="pip-title" class="text-[10px] font-semibold text-sky-300 truncate">ワイプ: B卓(後方席) 着席目線</span>
-      <button id="pip-swap-btn" class="text-[10px] text-slate-300 hover:text-white flex items-center gap-0.5 shrink-0 ml-1" title="メイン画面に切り替え">
+    <div class="absolute top-0 inset-x-0 px-2.5 py-1 bg-stone-950/75 backdrop-blur-sm flex items-center justify-between border-b border-white/10 pointer-events-auto">
+      <span id="pip-title" class="text-[10px] font-semibold text-amber-200 truncate">ワイプ: B卓(後方席) 着席目線</span>
+      <button id="pip-swap-btn" class="text-[10px] text-stone-300 hover:text-white flex items-center gap-0.5 shrink-0 ml-1" title="メイン画面に切り替え">
         <i data-lucide="maximize-2" class="w-3 h-3"></i>
       </button>
     </div>
@@ -144,60 +144,60 @@
   <!-- Live Sightline Verdict, Heatmap Scoreboard & Stats HUD (Bottom Left) -->
   <section id="hud-card" class="fixed bottom-3 left-3 z-20 glass-panel rounded-xl p-3 max-w-xs sm:max-w-sm shadow-xl pointer-events-auto">
     <div class="flex items-center justify-between gap-2 mb-1.5">
-      <span class="text-[11px] font-semibold text-slate-300 flex items-center gap-1.5">
-        <i data-lucide="eye" class="w-3.5 h-3.5 text-sky-400"></i>
+      <span class="text-[11px] font-semibold text-stone-300 flex items-center gap-1.5">
+        <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-200"></i>
         <span id="hud-seat-label">B卓(後方席) 着席目線</span>
       </span>
-      <span id="hud-target-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/30">新婦基準 150cm</span>
+      <span id="hud-target-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-400/15 text-rose-200 border border-rose-300/30">新婦基準 150cm</span>
     </div>
-    <div id="hud-verdict-box" class="rounded-lg px-2.5 py-2 bg-emerald-500/15 border border-emerald-400/30 mb-2">
+    <div id="hud-verdict-box" class="rounded-lg px-2.5 py-2 bg-emerald-500/10 border border-emerald-400/25 mb-2">
       <div class="flex items-center gap-2">
         <span id="hud-verdict-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
         <span id="hud-verdict-title" class="text-xs font-bold text-emerald-300">視界良好（胸〜顔までクリア）</span>
       </div>
-      <p id="hud-verdict-desc" class="text-[11px] text-slate-300 mt-0.5 leading-snug">前に立見客がいないため、ステージ全体が見渡せます。</p>
+      <p id="hud-verdict-desc" class="text-[11px] text-stone-300 mt-0.5 leading-snug">前に立見客がいないため、ステージ全体が見渡せます。</p>
     </div>
 
     <!-- All-14-Tables Heatmap Summary Bar -->
-    <div class="bg-slate-900/80 rounded-lg px-2.5 py-1.5 mb-2 border border-slate-800/90">
-      <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+    <div class="bg-stone-900/75 rounded-lg px-2.5 py-1.5 mb-2 border border-white/10">
+      <div class="flex items-center justify-between text-[10px] text-stone-400 mb-1">
         <span>全14卓 視界ヒートマップ集計</span>
-        <span id="hud-heatmap-ratio" class="font-mono text-slate-300">良好 0 / 14卓</span>
+        <span id="hud-heatmap-ratio" class="font-mono text-stone-300">良好 0 / 14卓</span>
       </div>
       <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-semibold">
-        <div class="rounded bg-emerald-500/15 text-emerald-300 py-0.5 border border-emerald-500/25">良好 <span id="hm-good-cnt">0</span>卓</div>
-        <div class="rounded bg-amber-500/15 text-amber-300 py-0.5 border border-amber-500/25">顔のみ <span id="hm-partial-cnt">0</span>卓</div>
-        <div class="rounded bg-rose-500/15 text-rose-300 py-0.5 border border-rose-500/25">遮蔽 <span id="hm-poor-cnt">0</span>卓</div>
+        <div class="rounded bg-emerald-500/15 text-emerald-300 py-0.5 border border-emerald-500/20">良好 <span id="hm-good-cnt">0</span>卓</div>
+        <div class="rounded bg-amber-500/15 text-amber-200 py-0.5 border border-amber-400/20">顔のみ <span id="hm-partial-cnt">0</span>卓</div>
+        <div class="rounded bg-rose-500/15 text-rose-300 py-0.5 border border-rose-400/20">遮蔽 <span id="hm-poor-cnt">0</span>卓</div>
       </div>
     </div>
 
     <div class="grid grid-cols-3 gap-1.5 text-center">
-      <div class="bg-slate-900/70 rounded-lg py-1.5 px-1">
-        <div class="text-[10px] text-slate-400">ステージ前</div>
-        <div id="hud-standing-count" class="text-xs font-bold text-amber-300">47名</div>
+      <div class="bg-stone-900/70 rounded-lg py-1.5 px-1">
+        <div class="text-[10px] text-stone-400">ステージ前</div>
+        <div id="hud-standing-count" class="text-xs font-bold text-amber-200">47名</div>
       </div>
-      <div class="bg-slate-900/70 rounded-lg py-1.5 px-1">
-        <div class="text-[10px] text-slate-400">着席中</div>
-        <div id="hud-seated-count" class="text-xs font-bold text-sky-300">47名</div>
+      <div class="bg-stone-900/70 rounded-lg py-1.5 px-1">
+        <div class="text-[10px] text-stone-400">着席中</div>
+        <div id="hud-seated-count" class="text-xs font-bold text-stone-200">47名</div>
       </div>
-      <div class="bg-slate-900/70 rounded-lg py-1.5 px-1">
-        <div class="text-[10px] text-slate-400">最前隙間</div>
-        <div id="hud-front-gap" class="text-xs font-bold text-slate-100">1,050mm</div>
+      <div class="bg-stone-900/70 rounded-lg py-1.5 px-1">
+        <div class="text-[10px] text-stone-400">最前隙間</div>
+        <div id="hud-front-gap" class="text-xs font-bold text-stone-100">1,050mm</div>
       </div>
     </div>
-    <div id="hud-drag-hint" class="text-[10px] text-slate-400 mt-1.5 flex items-center justify-between">
+    <div id="hud-drag-hint" class="text-[10px] text-stone-400 mt-1.5 flex items-center justify-between">
       <span>ドラッグ: 回転 / ホイール: ズーム / 右ドラッグ: 移動</span>
     </div>
   </section>
 
   <!-- Right Collapsible Control Panel -->
   <aside id="control-panel" class="fixed top-16 right-3 bottom-3 z-20 w-72 sm:w-80 glass-panel rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-transform duration-200">
-    <div class="px-4 py-3 border-b border-slate-700/60 flex items-center justify-between shrink-0">
-      <span class="text-xs font-bold text-white tracking-wide flex items-center gap-1.5">
-        <i data-lucide="settings-2" class="w-4 h-4 text-sky-400"></i>
+    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
+      <span class="text-xs font-bold text-stone-100 tracking-wide flex items-center gap-1.5">
+        <i data-lucide="settings-2" class="w-4 h-4 text-amber-200"></i>
         シミュレーション条件
       </span>
-      <button id="reset-btn" class="text-[11px] text-slate-400 hover:text-sky-300 transition-colors flex items-center gap-1">
+      <button id="reset-btn" class="text-[11px] text-stone-400 hover:text-amber-200 transition-colors flex items-center gap-1">
         <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
         初期値
       </button>
@@ -207,142 +207,155 @@
       <!-- 1. Performer Height Preset -->
       <div>
         <div class="flex items-center justify-between mb-1.5">
-          <label class="font-semibold text-slate-200">ステージ演者の基準身長</label>
-          <span id="perf-height-readout" class="text-[11px] text-pink-300 font-mono">頭頂 2,260mm</span>
+          <label class="font-semibold text-stone-200">ステージ演者の基準身長</label>
+          <span id="perf-height-readout" class="text-[11px] text-rose-200 font-mono">頭頂 2,260mm</span>
         </div>
-        <div class="grid grid-cols-3 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
-          <button data-perf="bride" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors bg-pink-500 text-white">新婦 150cm</button>
-          <button data-perf="groom" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors text-slate-300 hover:bg-slate-800">新郎 170cm</button>
-          <button data-perf="both" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors text-slate-300 hover:bg-slate-800">両方同時</button>
+        <div class="grid grid-cols-3 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+          <button data-perf="bride" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors bg-rose-300 text-stone-900">新婦 150cm</button>
+          <button data-perf="groom" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors text-stone-300 hover:bg-stone-800">新郎 170cm</button>
+          <button data-perf="both" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors text-stone-300 hover:bg-stone-800">両方同時</button>
         </div>
-        <p class="text-[10px] text-slate-400 mt-1">ステージ高760mm＋身長。新婦(ドレス)・新郎(タキシード)再現。</p>
+        <p class="text-[10px] text-stone-400 mt-1">ステージ高760mm＋身長。新婦(白ドレス)・新郎(タキシード)再現。</p>
       </div>
 
-      <!-- 2. Crowd Gathering Count -->
-      <div class="pt-3 border-t border-slate-800/80">
+      <!-- 2. Crowd Gathering Count & Natural Density -->
+      <div class="pt-3 border-t border-white/10">
         <div class="flex items-center justify-between mb-1.5">
-          <label for="crowd-slider" class="font-semibold text-slate-200">ステージ前に集まる人数</label>
-          <span id="crowd-val" class="font-mono font-bold text-amber-300 text-sm">47名 <span class="text-[10px] text-slate-400">(50%)</span></span>
+          <label for="crowd-slider" class="font-semibold text-stone-200">ステージ前に集まる人数</label>
+          <span id="crowd-val" class="font-mono font-bold text-amber-200 text-sm">47名 <span class="text-[10px] text-stone-400">(50%)</span></span>
         </div>
         <input id="crowd-slider" type="range" min="0" max="94" step="1" value="47" />
         <div class="grid grid-cols-4 gap-1 mt-2">
-          <button data-crowd="0" class="crowd-preset py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-200">0名(全員着席)</button>
-          <button data-crowd="25" class="crowd-preset py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-200">25名</button>
-          <button data-crowd="47" class="crowd-preset py-1 rounded-lg bg-amber-500/20 border border-amber-400/40 text-[11px] text-amber-200 font-semibold">47名(半分)</button>
-          <button data-crowd="70" class="crowd-preset py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-200">70名</button>
+          <button data-crowd="0" class="crowd-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">0名(全員着席)</button>
+          <button data-crowd="25" class="crowd-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">25名</button>
+          <button data-crowd="47" class="crowd-preset py-1 rounded-lg bg-amber-200/20 border border-amber-200/40 text-[11px] text-amber-200 font-semibold">47名(半分)</button>
+          <button data-crowd="70" class="crowd-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">70名</button>
+        </div>
+
+        <!-- Crowd Density (Spacing) -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-stone-200">立ち方のゆとり（密集度）</label>
+            <span id="density-desc" class="text-[10px] text-stone-400">約80cm間隔・自然散らばり</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-density="relaxed" class="density-btn py-1.5 rounded-lg text-[11px] font-semibold bg-amber-200 text-stone-900">ゆったり</button>
+            <button data-density="moderate" class="density-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">やや詰め</button>
+            <button data-density="packed" class="density-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">ギュウギュウ</button>
+          </div>
         </div>
       </div>
 
       <!-- 3. Hands-Up / Phone-Up Excitement -->
-      <div class="pt-3 border-t border-slate-800/80">
+      <div class="pt-3 border-t border-white/10">
         <div class="flex items-center justify-between mb-1.5">
-          <label for="handsup-slider" class="font-semibold text-slate-200">盛り上がり（手上げ・スマホ撮影）</label>
-          <span id="handsup-val" class="font-mono font-bold text-pink-300">0%</span>
+          <label for="handsup-slider" class="font-semibold text-stone-200">盛り上がり（手上げ・スマホ撮影）</label>
+          <span id="handsup-val" class="font-mono font-bold text-amber-200">0%</span>
         </div>
         <input id="handsup-slider" type="range" min="0" max="100" step="10" value="0" />
         <div class="grid grid-cols-3 gap-1 mt-1.5">
-          <button data-handsup="0" class="handsup-preset py-1 rounded-lg bg-sky-500/20 border border-sky-400/40 text-[11px] text-sky-200 font-semibold">0% (通常)</button>
-          <button data-handsup="30" class="handsup-preset py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-200">30% (サビ)</button>
-          <button data-handsup="70" class="handsup-preset py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-[11px] text-slate-200">70% (最高潮)</button>
+          <button data-handsup="0" class="handsup-preset py-1 rounded-lg bg-stone-200/15 border border-stone-200/30 text-[11px] text-stone-200 font-semibold">0% (通常)</button>
+          <button data-handsup="30" class="handsup-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">30% (サビ)</button>
+          <button data-handsup="70" class="handsup-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">70% (最高潮)</button>
         </div>
       </div>
 
       <!-- 4. Crowd Gathering Pattern -->
-      <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
         <div>
-          <label class="font-semibold text-slate-200 block mb-1.5">誰が前に出るか（立ち上がり方）</label>
-          <div class="grid grid-cols-2 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
-            <button data-source="even" class="source-btn py-1.5 rounded-lg text-[11px] font-medium bg-sky-500 text-slate-950 font-semibold">全卓から均等</button>
-            <button data-source="front" class="source-btn py-1.5 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800">前方卓(A-C)優先</button>
+          <label class="font-semibold text-stone-200 block mb-1.5">誰が前に出るか（立ち上がり方）</label>
+          <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-source="even" class="source-btn py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">全卓から均等</button>
+            <button data-source="front" class="source-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">前方卓(A-C)優先</button>
           </div>
         </div>
         <div>
-          <label class="font-semibold text-slate-200 block mb-1.5">ステージ前の並び方</label>
-          <div class="grid grid-cols-2 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
-            <button data-shape="center" class="shape-btn py-1.5 rounded-lg text-[11px] font-medium bg-sky-500 text-slate-950 font-semibold">中央集中(半円)</button>
-            <button data-shape="wide" class="shape-btn py-1.5 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800">横広がり(全幅)</button>
+          <label class="font-semibold text-stone-200 block mb-1.5">ステージ前の並び方</label>
+          <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-shape="center" class="shape-btn py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">中央集中(半円)</button>
+            <button data-shape="wide" class="shape-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">横広がり(全幅)</button>
           </div>
         </div>
       </div>
 
       <!-- 5. Front Row Shift (Lowering Tables) -->
-      <div class="pt-3 border-t border-slate-800/80">
+      <div class="pt-3 border-t border-white/10">
         <div class="flex items-center justify-between mb-1.5">
-          <label for="shift-slider" class="font-semibold text-slate-200">最前列テーブルを後ろに下げる</label>
-          <span id="shift-val" class="font-mono font-bold text-sky-300">+0 mm</span>
+          <label for="shift-slider" class="font-semibold text-stone-200">最前列テーブルを後ろに下げる</label>
+          <span id="shift-val" class="font-mono font-bold text-amber-200">+0 mm</span>
         </div>
         <input id="shift-slider" type="range" min="0" max="1000" step="100" value="0" />
-        <div class="grid grid-cols-2 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800 mt-2">
-          <button data-shiftmode="all" class="shiftmode-btn py-1 rounded-lg text-[11px] font-medium bg-sky-500 text-slate-950 font-semibold">全列少しずつ詰める</button>
-          <button data-shiftmode="row1" class="shiftmode-btn py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:bg-slate-800">最前列(A-C)のみ</button>
+        <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10 mt-2">
+          <button data-shiftmode="all" class="shiftmode-btn py-1 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">全列少しずつ詰める</button>
+          <button data-shiftmode="row1" class="shiftmode-btn py-1 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">最前列(A-C)のみ</button>
         </div>
         <!-- Live Clearance Readout -->
-        <div class="mt-2 bg-slate-900/80 rounded-xl p-2 border border-slate-800 space-y-1 text-[11px]">
+        <div class="mt-2 bg-stone-900/80 rounded-xl p-2 border border-white/10 space-y-1 text-[11px]">
           <div class="flex justify-between">
-            <span class="text-slate-400">ステージ〜1列目椅子:</span>
+            <span class="text-stone-400">ステージ〜1列目椅子:</span>
             <span id="clr-front" class="font-mono font-semibold text-emerald-300">1,050 mm</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-400">1〜2列目 通路幅:</span>
-            <span id="clr-row12" class="font-mono font-semibold text-slate-200">930 mm</span>
+            <span class="text-stone-400">1〜2列目 通路幅:</span>
+            <span id="clr-row12" class="font-mono font-semibold text-stone-200">930 mm</span>
           </div>
           <div class="flex justify-between">
-            <span class="text-slate-400">4列目〜段差境界:</span>
-            <span id="clr-rear" class="font-mono font-semibold text-slate-200">650 mm</span>
+            <span class="text-stone-400">4列目〜段差境界:</span>
+            <span id="clr-rear" class="font-mono font-semibold text-stone-200">650 mm</span>
           </div>
         </div>
       </div>
 
       <!-- 6. Guest Average Height -->
-      <div class="pt-3 border-t border-slate-800/80">
+      <div class="pt-3 border-t border-white/10">
         <div class="flex items-center justify-between mb-1">
-          <label for="guest-height-slider" class="font-semibold text-slate-200">ゲスト平均身長</label>
-          <span id="guest-height-val" class="font-mono font-bold text-slate-100">170 cm</span>
+          <label for="guest-height-slider" class="font-semibold text-stone-200">ゲスト平均身長</label>
+          <span id="guest-height-val" class="font-mono font-bold text-stone-100">170 cm</span>
         </div>
         <input id="guest-height-slider" type="range" min="155" max="180" step="1" value="170" />
-        <label class="flex items-center gap-2 mt-2 cursor-pointer text-[11px] text-slate-300">
-          <input id="height-variance-chk" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500 focus:ring-0" />
+        <label class="flex items-center gap-2 mt-2 cursor-pointer text-[11px] text-stone-300">
+          <input id="height-variance-chk" type="checkbox" checked class="rounded border-stone-600 bg-stone-800 text-amber-300 focus:ring-0" />
           身長の自然なバラつき (±6cm) を入れる
         </label>
       </div>
 
       <!-- 7. Seated Table Selector (A - N) + Seat Position Around Table -->
-      <div class="pt-3 border-t border-slate-800/80">
+      <div class="pt-3 border-t border-white/10">
         <div class="flex items-center justify-between mb-1.5">
-          <label class="font-semibold text-slate-200">着席目線の確認テーブル</label>
-          <span class="text-[10px] text-slate-400">色=視界判定</span>
+          <label class="font-semibold text-stone-200">着席目線の確認テーブル</label>
+          <span class="text-[10px] text-stone-400">丸印=視界判定</span>
         </div>
         <div id="table-grid" class="grid grid-cols-4 gap-1">
-          <!-- Populated via JS with heatmap dots -->
+          <!-- Populated via JS -->
         </div>
         <div class="mt-2.5">
-          <label class="text-[11px] font-medium text-slate-300 block mb-1">円卓内の席位置（ステージ向き）</label>
-          <div class="grid grid-cols-4 gap-1 bg-slate-900/80 p-1 rounded-xl border border-slate-800">
-            <button data-seatpos="front" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-slate-300 hover:bg-slate-800">前方席</button>
-            <button data-seatpos="sideL" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-slate-300 hover:bg-slate-800">左横席</button>
-            <button data-seatpos="sideR" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-slate-300 hover:bg-slate-800">右横席</button>
-            <button data-seatpos="back" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium bg-sky-500 text-slate-950 font-semibold">後方席</button>
+          <label class="text-[11px] font-medium text-stone-300 block mb-1">円卓内の席位置（ステージ向き）</label>
+          <div class="grid grid-cols-4 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-seatpos="front" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">前方席</button>
+            <button data-seatpos="sideL" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">左横席</button>
+            <button data-seatpos="sideR" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">右横席</button>
+            <button data-seatpos="back" class="seatpos-btn py-1 rounded-lg text-[10px] font-semibold bg-stone-200 text-stone-900">後方席</button>
           </div>
         </div>
       </div>
 
       <!-- 8. Visual Guides & Atmosphere -->
-      <div class="pt-3 border-t border-slate-800/80 space-y-2">
+      <div class="pt-3 border-t border-white/10 space-y-2">
         <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-slate-200 font-medium">全14卓 視界ヒートマップ</span>
-          <input id="heatmap-chk" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-sky-500" />
+          <span class="text-stone-200 font-medium">全14卓 視界ヒートマップ</span>
+          <input id="heatmap-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
         </label>
         <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-slate-200 font-medium">ライブ照明ビーム・演出</span>
-          <input id="lighting-chk" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-sky-500" />
+          <span class="text-stone-200 font-medium">ステージ照明（暖色スポット）</span>
+          <input id="lighting-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
         </label>
         <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-slate-200 font-medium">視線ライン（サイトライン）表示</span>
-          <input id="sightline-chk" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-sky-500" />
+          <span class="text-stone-200 font-medium">視線ライン（サイトライン）表示</span>
+          <input id="sightline-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
         </label>
         <label class="flex items-center justify-between cursor-pointer">
-          <span class="text-slate-200 font-medium">卓ラベル・寸法グリッド表示</span>
-          <input id="labels-chk" type="checkbox" checked class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-sky-500" />
+          <span class="text-stone-200 font-medium">卓ラベル・寸法グリッド表示</span>
+          <input id="labels-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
         </label>
       </div>
     </div>
@@ -360,7 +373,7 @@
       stageOpening: 11.68,     // ステージ開口 11,680mm (SP間)
       skipHeight: 0.60,        // 後方スキップエリア段差 +600mm
       skipDepth: 3.70,         // 後方フロア奥行 3,700mm (Z: 15.0 -> 18.7)
-      ceilingHeight: 5.40,     // ライブハウス天井目安
+      ceilingHeight: 5.40,
       chairOffset: 0.45,       // 着席時 椅子背面 +450mm
       seatedEyeHeight: 1.15,   // 着席時目線高さ 1,150mm
     };
@@ -389,6 +402,12 @@
       back: '後方席',
     };
 
+    const DENSITY_SPECS = {
+      relaxed:  { dx: 0.80, dz: 0.76, jitter: 0.14, desc: '約80cm間隔・自然散らばり' },
+      moderate: { dx: 0.64, dz: 0.58, jitter: 0.09, desc: '約64cm間隔・やや詰め' },
+      packed:   { dx: 0.48, dz: 0.42, jitter: 0.03, desc: '約48cm間隔・誘導ギュウ詰め' },
+    };
+
     function mulberry32(seed) {
       return function() {
         let t = seed += 0x6D2B79F5;
@@ -402,7 +421,8 @@
     (function initGuests() {
       const rand = mulberry32(20270130);
       let idx = 0;
-      const outfitPalette = [0x1e293b, 0x334155, 0x1e3a5f, 0x4c1d3d, 0x2e294e, 0x1b4332, 0x3f3f46];
+      // Tasteful formal wedding guest attire palette (charcoal, navy, taupe, dusty burgundy, sage, slate, espresso)
+      const formalPalette = [0x2d3138, 0x243042, 0x6b625b, 0x5c3640, 0x3d4f48, 0x444852, 0x3a322d, 0x7a6f66];
       BASE_TABLES.forEach((tbl) => {
         for (let s = 0; s < tbl.seats; s++) {
           const angle = (s / tbl.seats) * Math.PI * 2 + Math.PI / tbl.seats;
@@ -416,7 +436,7 @@
             heightVariance: variance,
             handsUpRand: rand(),
             hasPhone: rand() < 0.38,
-            shirtColor: outfitPalette[idx % outfitPalette.length],
+            shirtColor: formalPalette[idx % formalPalette.length],
             isStanding: false,
             isHandsUp: false,
             posX: 0,
@@ -433,11 +453,12 @@
     const state = {
       perfMode: 'bride',        // 'bride' (150cm) | 'groom' (170cm) | 'both'
       crowdCount: 47,           // 0..94
+      crowdDensity: 'relaxed',  // 'relaxed' | 'moderate' | 'packed'
       handsUpPct: 0,            // 0..100
       crowdSource: 'even',      // 'even' | 'front'
       crowdShape: 'center',     // 'center' | 'wide'
       frontShiftMm: 0,          // 0..1000
-      savedPlanBShiftMm: 600,   // Remembered Plan B for instant A/B compare
+      savedPlanBShiftMm: 600,
       shiftMode: 'all',         // 'all' | 'row1'
       guestHeightCm: 170,       // 155..180
       heightVariance: true,
@@ -453,12 +474,12 @@
     };
 
     // =========================================================================
-    // 3. THREE.JS SCENE, CAMERAS & RENDERER
+    // 3. THREE.JS SCENE, CAMERAS & RENDERER (CALM ARCHITECTURAL LIGHTING)
     // =========================================================================
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x070b14);
-    scene.fog = new THREE.FogExp2(0x070b14, 0.015);
+    scene.background = new THREE.Color(0x181a1f);
+    scene.fog = new THREE.FogExp2(0x181a1f, 0.011);
 
     const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
     const pipCamera = new THREE.PerspectiveCamera(54, 264 / 158, 0.1, 100);
@@ -470,15 +491,15 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // Base Architectural Lights
-    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.50);
+    // Balanced, calm neutral architectural lights (no harsh blue cast)
+    const ambientLight = new THREE.AmbientLight(0xf5f3ef, 0.64);
     scene.add(ambientLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 0.42);
+    const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0x2c2e35, 0.48);
     scene.add(hemiLight);
 
-    const mainDirLight = new THREE.DirectionalLight(0xffffff, 0.62);
-    mainDirLight.position.set(8, 16, 10);
+    const mainDirLight = new THREE.DirectionalLight(0xfff9f0, 0.68);
+    mainDirLight.position.set(8, 17, 11);
     mainDirLight.castShadow = true;
     mainDirLight.shadow.mapSize.width = 1024;
     mainDirLight.shadow.mapSize.height = 1024;
@@ -500,8 +521,8 @@
     const labelGroup = new THREE.Group();
     scene.add(venueGroup, lightingGroup, tablesGroup, guestsGroup, performersGroup, sightlineGroup, labelGroup);
 
-    // Helper: create crisp floating text sprite
-    function makeTextSprite(text, bgColor = 'rgba(15,23,42,0.88)', textColor = '#f8fafc', scale = 1.0) {
+    // Helper: clean minimal floating label sprite
+    function makeTextSprite(text, bgColor = 'rgba(24,26,31,0.85)', textColor = '#f5f5f4', scale = 1.0, borderColor = 'rgba(255,255,255,0.22)') {
       const canvas = document.createElement('canvas');
       canvas.width = 384;
       canvas.height = 96;
@@ -510,8 +531,8 @@
       ctx.beginPath();
       ctx.roundRect(12, 16, 360, 64, 16);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 4;
       ctx.stroke();
       ctx.fillStyle = textColor;
       ctx.font = 'bold 30px Inter, sans-serif';
@@ -527,7 +548,7 @@
       return sprite;
     }
 
-    // Helper: Backstage Wedding Live Screen Texture
+    // Helper: Refined Backstage Screen (Warm Charcoal & Champagne Gold)
     function createStageScreenMesh() {
       const canvas = document.createElement('canvas');
       canvas.width = 1024;
@@ -535,41 +556,39 @@
       const ctx = canvas.getContext('2d');
 
       const grad = ctx.createLinearGradient(0, 0, 1024, 512);
-      grad.addColorStop(0, '#0f172a');
-      grad.addColorStop(0.5, '#1e1b4b');
-      grad.addColorStop(1, '#311036');
+      grad.addColorStop(0, '#1c1d22');
+      grad.addColorStop(0.5, '#252328');
+      grad.addColorStop(1, '#1c1b20');
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, 1024, 512);
 
-      // Subtle bokeh circles
-      const bokeh = [
-        { x: 180, y: 120, r: 90, c: 'rgba(244,114,182,0.16)' },
-        { x: 840, y: 140, r: 110, c: 'rgba(56,189,248,0.16)' },
-        { x: 512, y: 260, r: 160, c: 'rgba(251,191,36,0.10)' },
-      ];
-      bokeh.forEach(b => {
+      // Soft champagne warm bokeh
+      [
+        { x: 220, y: 150, r: 100, c: 'rgba(226,199,153,0.09)' },
+        { x: 800, y: 170, r: 120, c: 'rgba(226,199,153,0.08)' },
+        { x: 512, y: 260, r: 170, c: 'rgba(255,244,224,0.06)' },
+      ].forEach(b => {
         ctx.fillStyle = b.c;
         ctx.beginPath();
         ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
         ctx.fill();
       });
 
-      // Decorative border
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(28, 28, 968, 456);
+      ctx.strokeStyle = 'rgba(226,199,153,0.32)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, 960, 448);
 
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 64px Inter, sans-serif';
+      ctx.fillStyle = '#f5f2ec';
+      ctx.font = 'bold 62px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('WEDDING LIVE', 512, 225);
 
-      ctx.fillStyle = '#f472b6';
-      ctx.font = '600 32px Inter, sans-serif';
+      ctx.fillStyle = '#e2c799';
+      ctx.font = '600 30px Inter, sans-serif';
       ctx.fillText('BLUE LIVE HIROSHIMA  •  2027.01.30', 512, 295);
 
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 22px Inter, sans-serif';
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '500 21px Inter, sans-serif';
       ctx.fillText('SCREEN 5.4m × 2.7m', 512, 365);
 
       const tex = new THREE.CanvasTexture(canvas);
@@ -580,45 +599,45 @@
     }
 
     // =========================================================================
-    // 4. BUILD STATIC VENUE & LIVEHOUSE LIGHTING RIG
+    // 4. BUILD STATIC VENUE & SOFT WARM STAGE LIGHTING
     // =========================================================================
     const beamCones = [];
     function buildVenue() {
-      // 1F Main Floor (14.48m x 15.0m)
+      // 1F Main Floor (Warm Charcoal)
       const floor = new THREE.Mesh(
         new THREE.PlaneGeometry(VENUE.floorWidth, VENUE.floorDepth),
-        new THREE.MeshStandardMaterial({ color: 0x131a29, roughness: 0.85, metalness: 0.12 })
+        new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.88, metalness: 0.05 })
       );
       floor.rotation.x = -Math.PI / 2;
       floor.position.set(0, 0, VENUE.floorDepth / 2);
       floor.receiveShadow = true;
       venueGroup.add(floor);
 
-      // 1m CAD Grid on Floor
-      const gridHelper = new THREE.GridHelper(16, 16, 0x334155, 0x1e293b);
+      // Subtle 1m CAD Grid
+      const gridHelper = new THREE.GridHelper(16, 16, 0x3d424d, 0x30343e);
       gridHelper.position.set(0, 0.005, 7.5);
       labelGroup.add(gridHelper);
 
-      // Stage (14.48m x 6.40m, H=0.76m)
+      // Stage (Matte Charcoal / Dark Wood, H=0.76m)
       const stage = new THREE.Mesh(
         new THREE.BoxGeometry(VENUE.floorWidth, VENUE.stageHeight, VENUE.stageDepth),
-        new THREE.MeshStandardMaterial({ color: 0x1c2336, roughness: 0.65, metalness: 0.18 })
+        new THREE.MeshStandardMaterial({ color: 0x1f2026, roughness: 0.78, metalness: 0.08 })
       );
       stage.position.set(0, VENUE.stageHeight / 2, -VENUE.stageDepth / 2);
       stage.receiveShadow = true;
       stage.castShadow = true;
       venueGroup.add(stage);
 
-      // Glowing Stage Front Edge Accent
+      // Champagne Gold Stage Front Edge
       const edge = new THREE.Mesh(
         new THREE.BoxGeometry(VENUE.stageOpening, 0.04, 0.05),
-        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+        new THREE.MeshBasicMaterial({ color: 0xd4b483 })
       );
       edge.position.set(0, VENUE.stageHeight - 0.02, 0.01);
       venueGroup.add(edge);
 
-      // Stage Stairs Left & Right (W1.00 x D0.90, 3 steps)
-      const stairMat = new THREE.MeshStandardMaterial({ color: 0x2a344c, roughness: 0.8 });
+      // Stage Stairs Left & Right
+      const stairMat = new THREE.MeshStandardMaterial({ color: 0x2f323b, roughness: 0.85 });
       [-5.2, 5.2].forEach((sx) => {
         for (let step = 0; step < 3; step++) {
           const stepH = VENUE.stageHeight * ((3 - step) / 3);
@@ -630,8 +649,8 @@
         }
       });
 
-      // Stage Left/Right Main Speakers (SP)
-      const spMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6, metalness: 0.3 });
+      // Stage Main Speakers (SP)
+      const spMat = new THREE.MeshStandardMaterial({ color: 0x18191e, roughness: 0.7, metalness: 0.2 });
       [-6.54, 6.54].forEach((spx) => {
         const sp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.9), spMat);
         sp.position.set(spx, VENUE.stageHeight + 0.75, -0.55);
@@ -639,9 +658,9 @@
         venueGroup.add(sp);
       });
 
-      // Stage Instruments (Drums, Bass Amp, Guitar Amps, Keyboard, Monitors)
-      const instMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.4 });
-      const drumMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.3, metalness: 0.7 });
+      // Stage Instruments
+      const instMat = new THREE.MeshStandardMaterial({ color: 0x3b3e47, roughness: 0.55, metalness: 0.35 });
+      const drumMat = new THREE.MeshStandardMaterial({ color: 0xa1a1aa, roughness: 0.35, metalness: 0.65 });
       const bassDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.45, 20), drumMat);
       bassDrum.rotation.x = Math.PI / 2;
       bassDrum.position.set(0, VENUE.stageHeight + 0.36, -4.6);
@@ -652,7 +671,7 @@
         venueGroup.add(cymStand);
         const cym = new THREE.Mesh(
           new THREE.CylinderGeometry(0.24, 0.24, 0.02, 16),
-          new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.8, roughness: 0.2 })
+          new THREE.MeshStandardMaterial({ color: 0xd4b483, metalness: 0.75, roughness: 0.25 })
         );
         cym.position.set(cx, VENUE.stageHeight + 1.3, -4.4);
         venueGroup.add(cym);
@@ -676,42 +695,38 @@
         venueGroup.add(mon);
       });
 
-      // Overhead Lighting Truss & Volumetric Light Beams
-      const trussMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.75, roughness: 0.35 });
+      // Overhead Truss & Gentle Warm Champagne Spotlights (Calm, non-glaring)
+      const trussMat = new THREE.MeshStandardMaterial({ color: 0x3f434e, metalness: 0.6, roughness: 0.4 });
       [-0.6, -4.2].forEach((tz) => {
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.18, 0.18), trussMat);
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.16, 0.16), trussMat);
         bar.position.set(0, 4.75, tz);
         lightingGroup.add(bar);
       });
 
       const beamSpecs = [
-        { x: -3.4, z: -0.6, tx: -1.4, tz: -1.35, color: 0xf472b6 },
-        { x: -1.2, z: -0.6, tx: -0.5, tz: -1.35, color: 0xfde68a },
-        { x:  1.2, z: -0.6, tx:  0.5, tz: -1.35, color: 0x38bdf8 },
-        { x:  3.4, z: -0.6, tx:  1.4, tz: -1.35, color: 0xa855f7 },
-        { x: -2.6, z: -4.2, tx: -0.5, tz: -1.35, color: 0x38bdf8 },
-        { x:  2.6, z: -4.2, tx:  0.5, tz: -1.35, color: 0xf472b6 },
+        { x: -3.2, z: -0.6, tx: -1.4, tz: -1.35, color: 0xffe8cc },
+        { x: -1.1, z: -0.6, tx: -0.5, tz: -1.35, color: 0xfff3db },
+        { x:  1.1, z: -0.6, tx:  0.5, tz: -1.35, color: 0xfff3db },
+        { x:  3.2, z: -0.6, tx:  1.4, tz: -1.35, color: 0xffe8cc },
       ];
       beamSpecs.forEach((b) => {
-        // Lamp housing
         const lamp = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.09, 0.11, 0.22, 10),
-          new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 })
+          new THREE.CylinderGeometry(0.08, 0.10, 0.20, 10),
+          new THREE.MeshStandardMaterial({ color: 0x1c1e24, metalness: 0.5 })
         );
-        lamp.position.set(b.x, 4.58, b.z);
+        lamp.position.set(b.x, 4.60, b.z);
         lightingGroup.add(lamp);
 
-        // Volumetric translucent cone
         const start = new THREE.Vector3(b.x, 4.55, b.z);
         const end = new THREE.Vector3(b.tx, VENUE.stageHeight + 0.1, b.tz);
         const dist = start.distanceTo(end);
-        const coneGeo = new THREE.ConeGeometry(1.15, dist, 20, 1, true);
+        const coneGeo = new THREE.ConeGeometry(1.05, dist, 20, 1, true);
         coneGeo.translate(0, -dist / 2, 0);
         coneGeo.rotateX(Math.PI / 2);
         const coneMat = new THREE.MeshBasicMaterial({
           color: b.color,
           transparent: true,
-          opacity: 0.075,
+          opacity: 0.042,
           side: THREE.DoubleSide,
           depthWrite: false,
           blending: THREE.AdditiveBlending,
@@ -723,23 +738,18 @@
         beamCones.push(cone);
       });
 
-      // Stage Point Lights inside lightingGroup
-      const spotPink = new THREE.PointLight(0xf472b6, 1.5, 14);
-      spotPink.position.set(-2.5, 4.3, -1.0);
-      lightingGroup.add(spotPink);
+      const spotWarmL = new THREE.PointLight(0xfff1d6, 0.95, 13);
+      spotWarmL.position.set(-2.2, 4.3, -1.0);
+      lightingGroup.add(spotWarmL);
 
-      const spotBlue = new THREE.PointLight(0x38bdf8, 1.5, 14);
-      spotBlue.position.set(2.5, 4.3, -1.0);
-      lightingGroup.add(spotBlue);
-
-      const spotWarm = new THREE.PointLight(0xfde68a, 1.15, 12);
-      spotWarm.position.set(0, 4.5, -2.5);
-      lightingGroup.add(spotWarm);
+      const spotWarmR = new THREE.PointLight(0xfff1d6, 0.95, 13);
+      spotWarmR.position.set(2.2, 4.3, -1.0);
+      lightingGroup.add(spotWarmR);
 
       // Rear Skip Area (+600mm raised floor)
       const skip = new THREE.Mesh(
         new THREE.BoxGeometry(VENUE.floorWidth, VENUE.skipHeight, VENUE.skipDepth),
-        new THREE.MeshStandardMaterial({ color: 0x1b2438, roughness: 0.8 })
+        new THREE.MeshStandardMaterial({ color: 0x2d3038, roughness: 0.85 })
       );
       skip.position.set(0, VENUE.skipHeight / 2, VENUE.floorDepth + VENUE.skipDepth / 2);
       skip.receiveShadow = true;
@@ -747,34 +757,34 @@
 
       const skipEdge = new THREE.Mesh(
         new THREE.BoxGeometry(VENUE.floorWidth, 0.03, 0.06),
-        new THREE.MeshBasicMaterial({ color: 0xf59e0b })
+        new THREE.MeshBasicMaterial({ color: 0xc8a97e })
       );
       skipEdge.position.set(0, VENUE.skipHeight + 0.01, VENUE.floorDepth + 0.03);
       venueGroup.add(skipEdge);
 
-      // Left side ramp (スロープ 幅1,322mm)
+      // Left side ramp
       const ramp = new THREE.Mesh(
         new THREE.BoxGeometry(1.32, 0.08, 4.2),
-        new THREE.MeshStandardMaterial({ color: 0x243047, roughness: 0.85 })
+        new THREE.MeshStandardMaterial({ color: 0x353942, roughness: 0.85 })
       );
       ramp.position.set(-VENUE.floorWidth / 2 + 0.66, 0.30, 12.9);
       ramp.rotation.x = Math.atan2(0.60, 4.2);
       venueGroup.add(ramp);
 
-      // Back stage wall (大黒幕) + Wedding Live Screen
+      // Back stage wall + Screen
       const backStageWall = new THREE.Mesh(
         new THREE.PlaneGeometry(VENUE.floorWidth, VENUE.ceilingHeight),
-        new THREE.MeshStandardMaterial({ color: 0x090d17, roughness: 0.95 })
+        new THREE.MeshStandardMaterial({ color: 0x16171c, roughness: 0.95 })
       );
       backStageWall.position.set(0, VENUE.ceilingHeight / 2, -VENUE.stageDepth);
       venueGroup.add(backStageWall);
       venueGroup.add(createStageScreenMesh());
 
-      // Translucent architectural side walls
+      // Subtle translucent side walls
       const wallMat = new THREE.MeshStandardMaterial({
-        color: 0x1e293b,
+        color: 0x2c303a,
         transparent: true,
-        opacity: 0.18,
+        opacity: 0.16,
         side: THREE.DoubleSide,
       });
       [-VENUE.floorWidth / 2, VENUE.floorWidth / 2].forEach((wx) => {
@@ -787,45 +797,46 @@
         venueGroup.add(sideWall);
       });
 
-      // Bride & Groom Base (C卓右横: Φ450 table)
+      // Bride & Groom Base (C卓右横)
       const baseTbl = new THREE.Mesh(
         new THREE.CylinderGeometry(0.225, 0.225, 0.72, 16),
-        new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.5 })
+        new THREE.MeshStandardMaterial({ color: 0xede8df, roughness: 0.6 })
       );
       baseTbl.position.set(5.95, 0.36, 2.40);
       venueGroup.add(baseTbl);
-      const baseLbl = makeTextSprite('新郎新婦基地', 'rgba(236,72,153,0.85)', '#fff', 0.72);
+      const baseLbl = makeTextSprite('新郎新婦基地', 'rgba(24,26,31,0.86)', '#f3d5d5', 0.70, 'rgba(232,160,176,0.6)');
       baseLbl.position.set(5.95, 1.35, 2.40);
       labelGroup.add(baseLbl);
 
-      const stageLbl = makeTextSprite('STAGE H=760mm', 'rgba(14,165,233,0.85)', '#fff', 0.80);
+      const stageLbl = makeTextSprite('STAGE H=760mm', 'rgba(24,26,31,0.86)', '#e2c799', 0.78, 'rgba(226,199,153,0.5)');
       stageLbl.position.set(-4.8, 1.4, -0.3);
       labelGroup.add(stageLbl);
 
-      const skipLbl = makeTextSprite('段差 +600mm', 'rgba(245,158,11,0.85)', '#0f172a', 0.80);
+      const skipLbl = makeTextSprite('段差 +600mm', 'rgba(24,26,31,0.86)', '#e2c799', 0.78, 'rgba(226,199,153,0.5)');
       skipLbl.position.set(0, 1.3, 15.2);
       labelGroup.add(skipLbl);
     }
 
     // =========================================================================
-    // 5. REALISTIC HUMAN SILHOUETTE BUILDER (DRESS / TUXEDO / SHOULDERS / HANDS UP)
+    // 5. FORMAL HUMAN SILHOUETTE BUILDER
     // =========================================================================
     function createHumanMesh(opts) {
       const {
         totalHeight,
         isSeated = false,
-        role = 'guest', // 'guest' | 'bride' | 'groom' | 'band'
-        bodyColor = 0x334155,
-        headColor = 0xfde2d4,
+        role = 'guest',
+        bodyColor = 0x2d3138,
+        headColor = 0xf0d5be,
         glowRingColor = null,
         isHandsUp = false,
         hasPhone = false,
+        standingFloorRing = false,
       } = opts;
 
       const group = new THREE.Group();
       const headRadius = 0.102;
-      const skinMat = new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.55 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: role === 'bride' ? 0x3b2418 : 0x18181b, roughness: 0.8 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.62 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: role === 'bride' ? 0x3b261b : 0x1e1c1a, roughness: 0.85 });
 
       if (isSeated) {
         const scale = totalHeight / 1.70;
@@ -835,23 +846,21 @@
 
         const legs = new THREE.Mesh(
           new THREE.BoxGeometry(0.32, 0.44, 0.34),
-          new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+          new THREE.MeshStandardMaterial({ color: 0x22252b, roughness: 0.9 })
         );
         legs.position.set(0, 0.22, 0.08);
         group.add(legs);
 
-        const torsoMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.72 });
+        const torsoMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.75 });
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, torsoH, 12), torsoMat);
         torso.position.set(0, 0.45 + torsoH / 2, -0.02);
         torso.castShadow = true;
         group.add(torso);
 
-        // Shoulders
         const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.10, 0.17), torsoMat);
         shoulders.position.set(0, shoulderY, -0.02);
         group.add(shoulders);
 
-        // Neck + Head + Hair cap
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 8), skinMat);
         neck.position.set(0, shoulderY + 0.07, -0.02);
         group.add(neck);
@@ -871,11 +880,11 @@
         const headY = totalHeight - headRadius;
 
         if (role === 'bride') {
-          // Wedding Dress A-line silhouette!
+          // Pearl-white wedding dress
           const dressMat = new THREE.MeshStandardMaterial({
-            color: 0xfff1f5,
-            emissive: 0x500724,
-            emissiveIntensity: 0.18,
+            color: 0xffffff,
+            emissive: 0x3b2a2f,
+            emissiveIntensity: 0.12,
             roughness: 0.45,
           });
           const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.36, legH + 0.10, 18), dressMat);
@@ -888,15 +897,14 @@
           bodice.castShadow = true;
           group.add(bodice);
 
-          // Pink sash ribbon
+          // Soft blush-rose ribbon sash
           const sash = new THREE.Mesh(
             new THREE.CylinderGeometry(0.115, 0.125, 0.06, 16),
-            new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.4 })
+            new THREE.MeshStandardMaterial({ color: 0xe8a0b0, roughness: 0.45 })
           );
           sash.position.set(0, legH + 0.08, 0);
           group.add(sash);
 
-          // Delicate arms
           [-0.17, 0.17].forEach((ax) => {
             const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.42, 8), skinMat);
             arm.position.set(ax, shoulderY - 0.18, 0.04);
@@ -904,56 +912,51 @@
             group.add(arm);
           });
 
-          // Translucent veil behind head
           const veil = new THREE.Mesh(
             new THREE.ConeGeometry(0.20, 0.55, 12, 1, true),
-            new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, side: THREE.DoubleSide })
+            new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
           );
           veil.position.set(0, headY - 0.22, -0.10);
           veil.rotation.x = 0.25;
           group.add(veil);
         } else {
-          // Standing Guest / Groom / Band
-          const pantsColor = role === 'groom' ? 0x0f172a : 0x1e293b;
+          const pantsColor = role === 'groom' ? 0x16181d : 0x22252b;
           const legs = new THREE.Mesh(
             new THREE.CylinderGeometry(0.13, 0.11, legH, 10),
-            new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.85 })
+            new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.88 })
           );
           legs.position.set(0, legH / 2, 0);
           legs.castShadow = true;
           group.add(legs);
 
-          const jacketColor = role === 'groom' ? 0x0f172a : bodyColor;
-          const torsoMat = new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.65 });
+          const jacketColor = role === 'groom' ? 0x16181d : bodyColor;
+          const torsoMat = new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.72 });
           const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, torsoH, 12), torsoMat);
           torso.position.set(0, legH + torsoH / 2, 0);
           torso.castShadow = true;
           group.add(torso);
 
-          // Realistic Shoulders (makes peeking between heads/shoulders realistic!)
           const shoulderW = role === 'groom' ? 0.44 : 0.41;
           const shoulders = new THREE.Mesh(new THREE.BoxGeometry(shoulderW, 0.11, 0.17), torsoMat);
           shoulders.position.set(0, shoulderY, 0);
           shoulders.castShadow = true;
           group.add(shoulders);
 
-          // Groom white shirt V + cyan bow tie accent
           if (role === 'groom') {
             const shirt = new THREE.Mesh(
               new THREE.BoxGeometry(0.11, 0.22, 0.04),
-              new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.4 })
+              new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.4 })
             );
             shirt.position.set(0, shoulderY - 0.08, 0.13);
             group.add(shirt);
             const bow = new THREE.Mesh(
               new THREE.BoxGeometry(0.08, 0.035, 0.04),
-              new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+              new THREE.MeshBasicMaterial({ color: 0xd4b483 })
             );
             bow.position.set(0, shoulderY + 0.02, 0.15);
             group.add(bow);
           }
 
-          // Arms: either relaxed at sides OR raised high (Hands Up / Phone Up!)
           if (isHandsUp) {
             const raisedArm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.56, 8), torsoMat);
             raisedArm.position.set(0.19, shoulderY + 0.25, 0.05);
@@ -962,15 +965,13 @@
             group.add(raisedArm);
 
             if (hasPhone) {
-              // Glowing smartphone held high
               const phone = new THREE.Mesh(
                 new THREE.BoxGeometry(0.08, 0.14, 0.02),
-                new THREE.MeshBasicMaterial({ color: 0x7dd3fc })
+                new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
               );
               phone.position.set(0.22, totalHeight + 0.30, 0.07);
               group.add(phone);
             } else {
-              // Second arm also raised for full live hype
               const raisedArm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.52, 8), torsoMat);
               raisedArm2.position.set(-0.19, shoulderY + 0.23, 0.04);
               raisedArm2.rotation.z = 0.14;
@@ -985,7 +986,6 @@
           }
         }
 
-        // Neck + Head + Hair
         const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 8), skinMat);
         neck.position.set(0, shoulderY + 0.07, 0);
         group.add(neck);
@@ -1007,6 +1007,15 @@
           ring.rotation.x = -Math.PI / 2;
           ring.position.set(0, 0.02, 0);
           group.add(ring);
+        } else if (standingFloorRing) {
+          // Subtle champagne ring at feet so standing guests read clearly in overview
+          const fRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.18, 0.23, 18),
+            new THREE.MeshBasicMaterial({ color: 0xe2c799, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+          );
+          fRing.rotation.x = -Math.PI / 2;
+          fRing.position.set(0, 0.012, 0);
+          group.add(fRing);
         }
       }
       return group;
@@ -1044,45 +1053,68 @@
 
       const elRow12 = document.getElementById('clr-row12');
       elRow12.textContent = `${row12GapMm.toLocaleString()} mm`;
-      elRow12.className = 'font-mono font-semibold ' + (row12GapMm < 550 ? 'text-rose-400' : row12GapMm < 750 ? 'text-amber-300' : 'text-slate-200');
+      elRow12.className = 'font-mono font-semibold ' + (row12GapMm < 550 ? 'text-rose-300' : row12GapMm < 750 ? 'text-amber-200' : 'text-stone-200');
 
       const elRear = document.getElementById('clr-rear');
       elRear.textContent = `${rearGapMm.toLocaleString()} mm`;
-      elRear.className = 'font-mono font-semibold ' + (rearGapMm < 450 ? 'text-rose-400' : rearGapMm < 580 ? 'text-amber-300' : 'text-slate-200');
+      elRear.className = 'font-mono font-semibold ' + (rearGapMm < 450 ? 'text-rose-300' : rearGapMm < 580 ? 'text-amber-200' : 'text-stone-200');
     }
 
     // =========================================================================
-    // 7. STANDING CROWD SLOTS (COLLISION-FREE)
+    // 7. NATURAL STANDING CROWD SLOTS (DENSITY + ORGANIC SCATTER)
     // =========================================================================
     function generateStandingSlots(tables) {
+      const spec = DENSITY_SPECS[state.crowdDensity] || DENSITY_SPECS.relaxed;
+      const rand = mulberry32(99123);
       const slots = [];
-      const minZ = 0.35;
-      const maxZ = 9.20;
-      const dx = 0.48;
-      const dz = 0.42;
+      const minZ = state.crowdDensity === 'relaxed' ? 0.50 : 0.38;
+      const maxZ = 13.80; // Allow relaxed crowd to naturally spread into aisles & mid-floor
+      const dx = spec.dx;
+      const dz = spec.dz;
 
       let rowIdx = 0;
       for (let z = minZ; z <= maxZ; z += dz) {
         const stagger = (rowIdx % 2 === 1) ? dx * 0.5 : 0;
-        for (let x = -5.55 + stagger; x <= 5.55; x += dx) {
-          if (z < 1.10 && (Math.abs(x + 5.2) < 0.72 || Math.abs(x - 5.2) < 0.72)) continue;
+        for (let x = -5.60 + stagger; x <= 5.60; x += dx) {
+          // Organic natural scatter (not military grid)
+          const jx = x + (rand() - 0.5) * 2 * spec.jitter;
+          const jz = Math.max(0.35, z + (rand() - 0.5) * 2 * spec.jitter);
+
+          // Stay inside stage opening / main floor width
+          if (Math.abs(jx) > 6.20) continue;
+          // Avoid stage stairs left & right
+          if (jz < 1.15 && (Math.abs(jx + 5.2) < 0.75 || Math.abs(jx - 5.2) < 0.75)) continue;
+
+          // Avoid colliding with any table (+ chair margin)
           let collides = false;
+          const tableMargin = state.crowdDensity === 'relaxed' ? 0.42 : 0.34;
           for (let i = 0; i < tables.length; i++) {
             const t = tables[i];
-            if (Math.hypot(x - t.x, z - t.z) < t.dia / 2 + 0.34) {
+            if (Math.hypot(jx - t.x, jz - t.z) < t.dia / 2 + tableMargin) {
               collides = true;
               break;
             }
           }
-          if (!collides) slots.push({ x, z });
+          if (!collides) {
+            slots.push({ x: jx, z: jz, tieBreak: (rand() - 0.5) * 0.35 });
+          }
         }
         rowIdx++;
       }
 
       if (state.crowdShape === 'center') {
-        slots.sort((a, b) => Math.hypot(a.x * 0.75, a.z * 1.35) - Math.hypot(b.x * 0.75, b.z * 1.35));
+        slots.sort((a, b) => {
+          const da = Math.hypot(a.x * 0.72, a.z * 1.25) + a.tieBreak;
+          const db = Math.hypot(b.x * 0.72, b.z * 1.25) + b.tieBreak;
+          return da - db;
+        });
       } else {
-        slots.sort((a, b) => (Math.abs(a.z - b.z) > 0.15 ? a.z - b.z : Math.abs(a.x) - Math.abs(b.x)));
+        slots.sort((a, b) => {
+          const za = a.z + a.tieBreak * 0.5;
+          const zb = b.z + b.tieBreak * 0.5;
+          if (Math.abs(za - zb) > 0.18) return za - zb;
+          return Math.abs(a.x) - Math.abs(b.x);
+        });
       }
       return slots;
     }
@@ -1092,7 +1124,7 @@
     // =========================================================================
     let currentTables = [];
     let currentPerformers = [];
-    let tableVerdicts = {}; // { 'A': { level: 'good'|'partial'|'poor', ... } }
+    let tableVerdicts = {};
 
     function getSeatedCameraPos(tableId, seatPos = state.seatPosition) {
       const tbl = currentTables.find(t => t.id === tableId) || currentTables[1];
@@ -1120,12 +1152,10 @@
         const dist2D = Math.hypot(g.posX - projX, g.posZ - projZ);
         const rayY = origin.y + t * dy;
 
-        // Body & head block
-        if (dist2D < 0.21 && rayY < g.currentHeight) {
+        if (dist2D < 0.20 && rayY < g.currentHeight) {
           return { blocked: true, hitPoint: new THREE.Vector3(projX, rayY, projZ), byHand: false };
         }
-        // Raised hands / smartphone block (+35cm above head)
-        if (g.isHandsUp && dist2D < 0.25 && rayY < g.currentHeight + 0.35) {
+        if (g.isHandsUp && dist2D < 0.24 && rayY < g.currentHeight + 0.35) {
           return { blocked: true, hitPoint: new THREE.Vector3(projX, rayY, projZ), byHand: true };
         }
       }
@@ -1176,28 +1206,28 @@
       currentTables = getShiftedTables();
       updateClearanceUI(currentTables);
 
-      // 1) Performers on Stage (must populate before sightline heatmap evaluation)
+      // 1) Performers on Stage
       currentPerformers = [];
       if (state.perfMode === 'bride') {
         currentPerformers.push(
-          { name: '新婦(なほ) 150cm', x: -1.5, z: -1.35, h: 1.50, role: 'bride', ring: 0xf472b6, isPrimary: true },
-          { name: 'Vo2 150cm', x: -0.5, z: -1.35, h: 1.50, role: 'guest', body: 0xec4899, ring: null, isPrimary: false },
-          { name: 'Vo3 150cm', x:  0.5, z: -1.35, h: 1.50, role: 'guest', body: 0xec4899, ring: null, isPrimary: false },
-          { name: 'Vo4 150cm', x:  1.5, z: -1.35, h: 1.50, role: 'guest', body: 0xec4899, ring: null, isPrimary: false }
+          { name: '新婦(なほ) 150cm', x: -1.5, z: -1.35, h: 1.50, role: 'bride', ring: 0xe8a0b0, isPrimary: true },
+          { name: 'Vo2 150cm', x: -0.5, z: -1.35, h: 1.50, role: 'guest', body: 0x8b5e68, ring: null, isPrimary: false },
+          { name: 'Vo3 150cm', x:  0.5, z: -1.35, h: 1.50, role: 'guest', body: 0x8b5e68, ring: null, isPrimary: false },
+          { name: 'Vo4 150cm', x:  1.5, z: -1.35, h: 1.50, role: 'guest', body: 0x8b5e68, ring: null, isPrimary: false }
         );
       } else if (state.perfMode === 'groom') {
         currentPerformers.push(
-          { name: '新郎 170cm', x: -0.5, z: -1.35, h: 1.70, role: 'groom', ring: 0x38bdf8, isPrimary: true },
-          { name: 'Vo(170cm)', x:  0.5, z: -1.35, h: 1.70, role: 'guest', body: 0x0284c7, ring: null, isPrimary: false },
-          { name: 'Vo(170cm)', x: -1.5, z: -1.35, h: 1.70, role: 'guest', body: 0x0284c7, ring: null, isPrimary: false },
-          { name: 'Vo(170cm)', x:  1.5, z: -1.35, h: 1.70, role: 'guest', body: 0x0284c7, ring: null, isPrimary: false }
+          { name: '新郎 170cm', x: -0.5, z: -1.35, h: 1.70, role: 'groom', ring: 0x93c5fd, isPrimary: true },
+          { name: 'Vo(170cm)', x:  0.5, z: -1.35, h: 1.70, role: 'guest', body: 0x475569, ring: null, isPrimary: false },
+          { name: 'Vo(170cm)', x: -1.5, z: -1.35, h: 1.70, role: 'guest', body: 0x475569, ring: null, isPrimary: false },
+          { name: 'Vo(170cm)', x:  1.5, z: -1.35, h: 1.70, role: 'guest', body: 0x475569, ring: null, isPrimary: false }
         );
       } else {
         currentPerformers.push(
-          { name: '新婦 150cm', x: -0.65, z: -1.35, h: 1.50, role: 'bride', ring: 0xf472b6, isPrimary: true },
-          { name: '新郎 170cm', x:  0.65, z: -1.35, h: 1.70, role: 'groom', ring: 0x38bdf8, isPrimary: false },
-          { name: 'Vo(150cm)', x: -1.70, z: -1.35, h: 1.50, role: 'guest', body: 0xa855f7, ring: null, isPrimary: false },
-          { name: 'Vo(150cm)', x:  1.70, z: -1.35, h: 1.50, role: 'guest', body: 0xa855f7, ring: null, isPrimary: false }
+          { name: '新婦 150cm', x: -0.65, z: -1.35, h: 1.50, role: 'bride', ring: 0xe8a0b0, isPrimary: true },
+          { name: '新郎 170cm', x:  0.65, z: -1.35, h: 1.70, role: 'groom', ring: 0x93c5fd, isPrimary: false },
+          { name: 'Vo(150cm)', x: -1.70, z: -1.35, h: 1.50, role: 'guest', body: 0x6b5b6e, ring: null, isPrimary: false },
+          { name: 'Vo(150cm)', x:  1.70, z: -1.35, h: 1.50, role: 'guest', body: 0x6b5b6e, ring: null, isPrimary: false }
         );
       }
 
@@ -1208,18 +1238,18 @@
         { x:  2.6, z: -3.5, h: 1.70, seated: false },
         { x:  4.0, z: -2.9, h: 1.65, seated: false },
       ].forEach((b) => {
-        const m = createHumanMesh({ totalHeight: b.h, isSeated: b.seated, role: 'band', bodyColor: 0x475569 });
+        const m = createHumanMesh({ totalHeight: b.h, isSeated: b.seated, role: 'band', bodyColor: 0x3b3f4a });
         m.position.set(b.x, VENUE.stageHeight, b.z);
         performersGroup.add(m);
       });
 
-      const micMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 });
+      const micMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.75, roughness: 0.25 });
       currentPerformers.forEach((p) => {
         const mesh = createHumanMesh({
           totalHeight: p.h,
           isSeated: false,
           role: p.role,
-          bodyColor: p.body || 0xec4899,
+          bodyColor: p.body || 0x8b5e68,
           glowRingColor: p.ring,
         });
         mesh.position.set(p.x, VENUE.stageHeight, p.z);
@@ -1234,9 +1264,10 @@
           const isBride = p.h <= 1.55;
           const spr = makeTextSprite(
             p.name,
-            isBride ? 'rgba(236,72,153,0.92)' : 'rgba(14,165,233,0.92)',
-            '#ffffff',
-            0.78
+            'rgba(24,26,31,0.90)',
+            isBride ? '#f9d5df' : '#dbeafe',
+            0.78,
+            isBride ? 'rgba(232,160,176,0.8)' : 'rgba(147,197,253,0.8)'
           );
           spr.position.set(p.x, VENUE.stageHeight + p.h + 0.35, p.z);
           spr.userData.isDynamicLabel = true;
@@ -1244,7 +1275,7 @@
         }
       });
 
-      // 2) Assign Standing vs Seated Guests (must happen before sightline heatmap)
+      // 2) Assign Standing vs Seated Guests
       const orderedGuestIndices = [];
       if (state.crowdSource === 'front') {
         const sorted = [...GUESTS].sort((a, b) => a.row - b.row || a.seatIndex - b.seatIndex);
@@ -1278,10 +1309,11 @@
             totalHeight: h,
             isSeated: false,
             role: 'guest',
-            bodyColor: g.isHandsUp ? 0xf97316 : 0xf59e0b,
-            headColor: 0xfef3c7,
+            bodyColor: g.shirtColor,
+            headColor: 0xf0d5be,
             isHandsUp: g.isHandsUp,
             hasPhone: g.hasPhone,
+            standingFloorRing: true,
           });
           mesh.position.set(g.posX, 0, g.posZ);
           mesh.rotation.y = Math.atan2(-g.posX, -1.35 - g.posZ);
@@ -1298,7 +1330,7 @@
             isSeated: true,
             role: 'guest',
             bodyColor: g.shirtColor,
-            headColor: 0xe2e8f0,
+            headColor: 0xebd0b9,
           });
           mesh.position.set(g.posX, 0, g.posZ);
           mesh.rotation.y = g.angle + Math.PI;
@@ -1322,21 +1354,22 @@
       document.getElementById('hm-poor-cnt').textContent = poorCnt;
       document.getElementById('hud-heatmap-ratio').textContent = `良好 ${goodCnt} / 14卓`;
 
-      // 4) Render Tables, Floral Centerpieces, Heatmap Halos & Chairs
-      const tableTopMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.42 });
-      const tableClothBlue = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.72 });
-      const tableClothGold = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.72 });
-      const chairMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 });
-      const vaseMat = new THREE.MeshStandardMaterial({ color: 0xfbbf24, metalness: 0.65, roughness: 0.3 });
-      const flowerWhite = new THREE.MeshStandardMaterial({ color: 0xfff1f2, roughness: 0.6 });
-      const flowerPink = new THREE.MeshStandardMaterial({ color: 0xf9a8d4, roughness: 0.6 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.75 });
+      // 4) Render Tables (Elegant Ivory & Warm Linen Tablecloths)
+      const tableTopMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.45 });
+      const clothLarge = new THREE.MeshStandardMaterial({ color: 0xebe5da, roughness: 0.78 });
+      const clothSmall = new THREE.MeshStandardMaterial({ color: 0xdfd6c7, roughness: 0.78 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x383432, roughness: 0.82 });
+      const vaseMat = new THREE.MeshStandardMaterial({ color: 0xd4b483, metalness: 0.55, roughness: 0.35 });
+      const flowerWhite = new THREE.MeshStandardMaterial({ color: 0xfff8f5, roughness: 0.65 });
+      const flowerPink = new THREE.MeshStandardMaterial({ color: 0xecc4cc, roughness: 0.65 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d6b53, roughness: 0.8 });
 
-      const hmColors = { good: 0x10b981, partial: 0xf59e0b, poor: 0xf43f5e };
-      const hmLabelBg = {
-        good: 'rgba(16,185,129,0.88)',
-        partial: 'rgba(245,158,11,0.88)',
-        poor: 'rgba(244,63,94,0.88)',
+      // Calm muted architectural status colors
+      const hmColors = { good: 0x34d399, partial: 0xfbbf24, poor: 0xf87171 };
+      const hmBorders = {
+        good: 'rgba(52,211,153,0.75)',
+        partial: 'rgba(251,191,36,0.75)',
+        poor: 'rgba(248,113,113,0.80)',
       };
 
       currentTables.forEach((t) => {
@@ -1345,7 +1378,7 @@
 
         const base = new THREE.Mesh(
           new THREE.CylinderGeometry(r, r * 0.98, 0.72, 24),
-          t.dia > 1.6 ? tableClothBlue : tableClothGold
+          t.dia > 1.6 ? clothLarge : clothSmall
         );
         base.position.set(t.x, 0.36, t.z);
         base.castShadow = true;
@@ -1357,7 +1390,7 @@
         top.receiveShadow = true;
         tablesGroup.add(top);
 
-        // Wedding Floral Centerpiece (low ~24cm so never blocks sightlines)
+        // Low Wedding Floral Centerpiece
         const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 12), vaseMat);
         vase.position.set(t.x, 0.82, t.z);
         tablesGroup.add(vase);
@@ -1372,14 +1405,14 @@
         fl2.position.set(t.x + 0.06, 0.94, t.z - 0.03);
         tablesGroup.add(fl2);
 
-        // Heatmap Floor Ring
+        // Subtle Heatmap Floor Ring (muted opacity so it never glares)
         if (state.showHeatmap) {
           const hmRing = new THREE.Mesh(
-            new THREE.RingGeometry(r + 0.15, r + 0.42, 32),
+            new THREE.RingGeometry(r + 0.14, r + 0.34, 32),
             new THREE.MeshBasicMaterial({
               color: hmColors[verdict.level],
               transparent: true,
-              opacity: t.id === state.selectedTable ? 0.85 : 0.45,
+              opacity: t.id === state.selectedTable ? 0.65 : 0.30,
               side: THREE.DoubleSide,
             })
           );
@@ -1388,22 +1421,22 @@
           tablesGroup.add(hmRing);
         }
 
-        // Selected Table Highlight Outer Ring
+        // Selected Table Ring (Champagne Gold)
         if (t.id === state.selectedTable) {
           const selRing = new THREE.Mesh(
-            new THREE.RingGeometry(r + 0.45, r + 0.56, 32),
-            new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide })
+            new THREE.RingGeometry(r + 0.42, r + 0.52, 32),
+            new THREE.MeshBasicMaterial({ color: 0xe2c799, side: THREE.DoubleSide })
           );
           selRing.rotation.x = -Math.PI / 2;
           selRing.position.set(t.x, 0.025, t.z);
           tablesGroup.add(selRing);
         }
 
-        // Table Label
-        const lblBg = t.id === state.selectedTable
-          ? 'rgba(14,165,233,0.95)'
-          : (state.showHeatmap ? hmLabelBg[verdict.level] : 'rgba(15,23,42,0.84)');
-        const lbl = makeTextSprite(`${t.id}卓 (${t.seats}名)`, lblBg, '#ffffff', 0.68);
+        // Clean Table Label (charcoal pill with colored border)
+        const lblBg = t.id === state.selectedTable ? 'rgba(226,199,153,0.95)' : 'rgba(24,26,31,0.82)';
+        const lblTxt = t.id === state.selectedTable ? '#181a1f' : '#f5f5f4';
+        const lblBorder = state.showHeatmap ? hmBorders[verdict.level] : 'rgba(255,255,255,0.22)';
+        const lbl = makeTextSprite(`${t.id}卓 (${t.seats}名)`, lblBg, lblTxt, 0.66, lblBorder);
         lbl.position.set(t.x, 1.55, t.z);
         lbl.userData.isDynamicLabel = true;
         labelGroup.add(lbl);
@@ -1420,7 +1453,7 @@
         }
       });
 
-      // 5) Draw Sightlines & Update Selected Table HUD
+      // 5) Draw Sightlines & Update HUD
       renderSelectedSightlineAndHUD();
       renderTableButtons();
 
@@ -1436,16 +1469,16 @@
       if (!v) return;
 
       function addRayLine(endPt, res) {
-        const mat = new THREE.LineBasicMaterial({ color: res.blocked ? 0xf43f5e : 0x34d399 });
+        const mat = new THREE.LineBasicMaterial({ color: res.blocked ? 0xf87171 : 0x34d399 });
         const geo = new THREE.BufferGeometry().setFromPoints([v.origin, res.blocked ? res.hitPoint : endPt]);
         sightlineGroup.add(new THREE.Line(geo, mat));
 
         if (res.blocked) {
-          const faintMat = new THREE.LineBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.3 });
+          const faintMat = new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.28 });
           const faintGeo = new THREE.BufferGeometry().setFromPoints([res.hitPoint, endPt]);
           sightlineGroup.add(new THREE.Line(faintGeo, faintMat));
 
-          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf43f5e }));
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf87171 }));
           dot.position.copy(res.hitPoint);
           sightlineGroup.add(dot);
         }
@@ -1454,7 +1487,7 @@
       addRayLine(v.ptFace, v.resFace);
       addRayLine(v.ptChest, v.resChest);
 
-      const eyeDot = new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      const eyeDot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe2c799 }));
       eyeDot.position.copy(v.origin);
       sightlineGroup.add(eyeDot);
 
@@ -1470,39 +1503,39 @@
 
       if (state.perfMode === 'bride') {
         targetBadge.textContent = '新婦基準 150cm';
-        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500/20 text-pink-300 border border-pink-400/30';
+        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-400/15 text-rose-200 border border-rose-300/30';
       } else if (state.perfMode === 'groom') {
         targetBadge.textContent = '新郎基準 170cm';
-        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30';
+        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-200 border border-sky-300/30';
       } else {
         targetBadge.textContent = '新婦150・新郎170同時';
-        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30';
+        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300/15 text-amber-200 border border-amber-300/30';
       }
 
       const targetLabel = state.perfMode === 'groom' ? '新郎(170cm)' : '新婦(150cm)';
       const handNote = (v.resFace.byHand || v.resChest.byHand) ? '（上げた手・スマホの影響あり）' : '';
 
       if (v.level === 'good') {
-        box.className = 'rounded-lg px-2.5 py-2 bg-emerald-500/15 border border-emerald-400/30 mb-2';
+        box.className = 'rounded-lg px-2.5 py-2 bg-emerald-500/10 border border-emerald-400/25 mb-2';
         dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
         title.className = 'text-xs font-bold text-emerald-300';
         title.textContent = '視界良好（胸〜顔までクリア）';
         desc.textContent = `${state.selectedTable}卓(${posName})に座ったままでも、${targetLabel}の上半身がしっかり見えます。`;
       } else if (v.level === 'partial') {
-        box.className = 'rounded-lg px-2.5 py-2 bg-amber-500/15 border border-amber-400/30 mb-2';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
-        title.className = 'text-xs font-bold text-amber-300';
+        box.className = 'rounded-lg px-2.5 py-2 bg-amber-500/10 border border-amber-400/25 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
+        title.className = 'text-xs font-bold text-amber-200';
         title.textContent = 'やや遮蔽（顔・頭は見える）';
         desc.textContent = `前の立見ゲストで胸より下は隠れますが、${targetLabel}の顔は見えます${handNote}。`;
       } else if (!v.resTop.blocked) {
-        box.className = 'rounded-lg px-2.5 py-2 bg-orange-500/15 border border-orange-400/30 mb-2';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-400 shrink-0';
-        title.className = 'text-xs font-bold text-orange-300';
+        box.className = 'rounded-lg px-2.5 py-2 bg-orange-500/10 border border-orange-400/25 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-300 shrink-0';
+        title.className = 'text-xs font-bold text-orange-200';
         title.textContent = 'ギリギリ（頭頂のみ少し見える）';
         desc.textContent = `前の立見ゲストにほぼ遮られ、${targetLabel}の顔が隠れやすい状態です${handNote}。`;
       } else {
-        box.className = 'rounded-lg px-2.5 py-2 bg-rose-500/15 border border-rose-400/35 mb-2';
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+        box.className = 'rounded-lg px-2.5 py-2 bg-rose-500/12 border border-rose-400/30 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
         title.className = 'text-xs font-bold text-rose-300';
         title.textContent = '視界不良（前の立見で顔が隠れる）';
         desc.textContent = `${state.selectedTable}卓(${posName})から座ったままだと、${targetLabel}が完全に隠れます${handNote}。`;
@@ -1530,7 +1563,7 @@
       document.querySelectorAll('.cam-btn').forEach((btn) => {
         const active = btn.dataset.cam === mode;
         btn.className = 'cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ' +
-          (active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800');
+          (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 hover:bg-stone-800');
       });
 
       const hint = document.getElementById('hud-drag-hint');
@@ -1621,13 +1654,11 @@
       const pipTitle = document.getElementById('pip-title');
       const posName = SEAT_POS_LABELS[state.seatPosition];
       if (state.cameraMode === 'seated') {
-        // When main is already Seated, show Top-Down Venue Mini-Map in PiP!
         pipCamera.fov = 46;
         pipCamera.position.set(0, 21.5, 5.5);
         pipCamera.lookAt(0, 0, 5.4);
         pipTitle.textContent = 'ワイプ: 全体ミニマップ (俯瞰)';
       } else {
-        // Show Selected Table Seated Eye-Level View in PiP!
         pipCamera.fov = 54;
         const pos = getSeatedCameraPos(state.selectedTable, state.seatPosition);
         pipCamera.position.copy(pos);
@@ -1691,18 +1722,18 @@
     function renderTableButtons() {
       const grid = document.getElementById('table-grid');
       grid.innerHTML = '';
-      const dotColors = { good: 'bg-emerald-400', partial: 'bg-amber-400', poor: 'bg-rose-500' };
+      const dotColors = { good: 'bg-emerald-400', partial: 'bg-amber-300', poor: 'bg-rose-400' };
 
       BASE_TABLES.forEach((t) => {
         const btn = document.createElement('button');
         const active = t.id === state.selectedTable;
         const verdict = tableVerdicts[t.id];
-        const dotCls = verdict ? dotColors[verdict.level] : 'bg-slate-500';
+        const dotCls = verdict ? dotColors[verdict.level] : 'bg-stone-500';
 
         btn.className = 'py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors border flex items-center justify-center gap-1 ' +
           (active
-            ? 'bg-sky-500 text-slate-950 border-sky-400'
-            : 'bg-slate-900/80 text-slate-300 border-slate-800 hover:bg-slate-800');
+            ? 'bg-amber-200 text-stone-900 border-amber-200'
+            : 'bg-stone-900/80 text-stone-300 border-white/10 hover:bg-stone-800');
         btn.innerHTML = `<span class="w-2 h-2 rounded-full ${dotCls} shrink-0"></span><span>${t.id}卓</span>`;
         btn.addEventListener('click', () => {
           state.selectedTable = t.id;
@@ -1722,8 +1753,8 @@
       const frame = document.getElementById('pip-frame');
       const btn = document.getElementById('toggle-pip-btn');
       frame.style.display = state.showPip ? 'block' : 'none';
-      btn.className = 'glass-panel rounded-xl px-2.5 py-2 text-xs font-semibold hover:bg-slate-800 transition-colors flex items-center gap-1.5 shadow-lg ' +
-        (state.showPip ? 'text-sky-300 border-sky-400/40' : 'text-slate-400');
+      btn.className = 'glass-panel rounded-xl px-2.5 py-2 text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-lg ' +
+        (state.showPip ? 'text-amber-200 border-amber-200/40' : 'text-stone-400');
     }
 
     function syncCompareButtons() {
@@ -1732,9 +1763,19 @@
       btnB.textContent = `B: 案 +${state.savedPlanBShiftMm}mm`;
       const isA = state.frontShiftMm === 0;
       btnA.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ' +
-        (isA ? 'bg-sky-500 text-slate-950' : 'text-slate-300 hover:bg-slate-800');
+        (isA ? 'bg-stone-200 text-stone-900' : 'text-stone-300 hover:bg-stone-800');
       btnB.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ' +
-        (!isA ? 'bg-amber-400 text-slate-950' : 'text-slate-300 hover:bg-slate-800');
+        (!isA ? 'bg-amber-200 text-stone-900' : 'text-stone-300 hover:bg-stone-800');
+    }
+
+    function syncOverlayPositions() {
+      const hdr = document.getElementById('top-header');
+      const pip = document.getElementById('pip-frame');
+      const panel = document.getElementById('control-panel');
+      if (!hdr) return;
+      const topOffset = Math.ceil(hdr.getBoundingClientRect().bottom + 10);
+      if (pip) pip.style.top = `${topOffset}px`;
+      if (panel) panel.style.top = `${topOffset}px`;
     }
 
     document.getElementById('toggle-panel-btn').addEventListener('click', () => {
@@ -1751,7 +1792,6 @@
       applyCameraMode(state.cameraMode === 'seated' ? 'orbit' : 'seated');
     });
 
-    // A/B Instant Compare Buttons
     const shiftSlider = document.getElementById('shift-slider');
     const shiftVal = document.getElementById('shift-val');
     function setFrontShift(mm) {
@@ -1776,22 +1816,22 @@
         state.perfMode = btn.dataset.perf;
         document.querySelectorAll('.perf-btn').forEach((b) => {
           const isAct = b.dataset.perf === state.perfMode;
-          let activeCls = 'bg-pink-500 text-white';
-          if (b.dataset.perf === 'groom') activeCls = 'bg-sky-500 text-slate-950';
-          if (b.dataset.perf === 'both') activeCls = 'bg-purple-500 text-white';
+          let activeCls = 'bg-rose-300 text-stone-900';
+          if (b.dataset.perf === 'groom') activeCls = 'bg-sky-300 text-stone-900';
+          if (b.dataset.perf === 'both') activeCls = 'bg-amber-200 text-stone-900';
           b.className = 'perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors ' +
-            (isAct ? activeCls : 'text-slate-300 hover:bg-slate-800');
+            (isAct ? activeCls : 'text-stone-300 hover:bg-stone-800');
         });
         const readout = document.getElementById('perf-height-readout');
         if (state.perfMode === 'bride') {
           readout.textContent = '頭頂 2,260mm';
-          readout.className = 'text-[11px] text-pink-300 font-mono';
+          readout.className = 'text-[11px] text-rose-200 font-mono';
         } else if (state.perfMode === 'groom') {
           readout.textContent = '頭頂 2,460mm';
-          readout.className = 'text-[11px] text-sky-300 font-mono';
+          readout.className = 'text-[11px] text-sky-200 font-mono';
         } else {
           readout.textContent = '2,260 / 2,460mm';
-          readout.className = 'text-[11px] text-purple-300 font-mono';
+          readout.className = 'text-[11px] text-amber-200 font-mono';
         }
         rebuildScene();
         updateCameraTransform();
@@ -1804,7 +1844,7 @@
       state.crowdCount = parseInt(val, 10);
       crowdSlider.value = state.crowdCount;
       const pct = Math.round((state.crowdCount / 94) * 100);
-      crowdVal.innerHTML = `${state.crowdCount}名 <span class="text-[10px] text-slate-400">(${pct}%)</span>`;
+      crowdVal.innerHTML = `${state.crowdCount}名 <span class="text-[10px] text-stone-400">(${pct}%)</span>`;
       rebuildScene();
     }
     crowdSlider.addEventListener('input', (e) => updateCrowdUI(e.target.value));
@@ -1812,7 +1852,20 @@
       btn.addEventListener('click', () => updateCrowdUI(btn.dataset.crowd));
     });
 
-    // Hands-Up Slider & Presets
+    // Density toggle
+    document.querySelectorAll('.density-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.crowdDensity = btn.dataset.density;
+        document.querySelectorAll('.density-btn').forEach((b) => {
+          const active = b.dataset.density === state.crowdDensity;
+          b.className = 'density-btn py-1.5 rounded-lg text-[11px] transition-colors ' +
+            (active ? 'bg-amber-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        document.getElementById('density-desc').textContent = DENSITY_SPECS[state.crowdDensity].desc;
+        rebuildScene();
+      });
+    });
+
     const handsUpSlider = document.getElementById('handsup-slider');
     const handsUpVal = document.getElementById('handsup-val');
     function updateHandsUpUI(val) {
@@ -1831,8 +1884,8 @@
         state.crowdSource = btn.dataset.source;
         document.querySelectorAll('.source-btn').forEach((b) => {
           const active = b.dataset.source === state.crowdSource;
-          b.className = 'source-btn py-1.5 rounded-lg text-[11px] font-medium ' +
-            (active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800');
+          b.className = 'source-btn py-1.5 rounded-lg text-[11px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
         });
         rebuildScene();
       });
@@ -1843,8 +1896,8 @@
         state.crowdShape = btn.dataset.shape;
         document.querySelectorAll('.shape-btn').forEach((b) => {
           const active = b.dataset.shape === state.crowdShape;
-          b.className = 'shape-btn py-1.5 rounded-lg text-[11px] font-medium ' +
-            (active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800');
+          b.className = 'shape-btn py-1.5 rounded-lg text-[11px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
         });
         rebuildScene();
       });
@@ -1855,8 +1908,8 @@
         state.shiftMode = btn.dataset.shiftmode;
         document.querySelectorAll('.shiftmode-btn').forEach((b) => {
           const active = b.dataset.shiftmode === state.shiftMode;
-          b.className = 'shiftmode-btn py-1 rounded-lg text-[11px] font-medium ' +
-            (active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800');
+          b.className = 'shiftmode-btn py-1 rounded-lg text-[11px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
         });
         rebuildScene();
         updateCameraTransform();
@@ -1876,21 +1929,19 @@
       rebuildScene();
     });
 
-    // Seat position around table
     document.querySelectorAll('.seatpos-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.seatPosition = btn.dataset.seatpos;
         document.querySelectorAll('.seatpos-btn').forEach((b) => {
           const active = b.dataset.seatpos === state.seatPosition;
-          b.className = 'seatpos-btn py-1 rounded-lg text-[10px] font-medium ' +
-            (active ? 'bg-sky-500 text-slate-950 font-semibold' : 'text-slate-300 hover:bg-slate-800');
+          b.className = 'seatpos-btn py-1 rounded-lg text-[10px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
         });
         rebuildScene();
         updateCameraTransform();
       });
     });
 
-    // Visual toggles
     document.getElementById('heatmap-chk').addEventListener('change', (e) => {
       state.showHeatmap = e.target.checked;
       rebuildScene();
@@ -1908,10 +1959,10 @@
       labelGroup.visible = state.showLabels;
     });
 
-    // Reset button
     document.getElementById('reset-btn').addEventListener('click', () => {
       state.perfMode = 'bride';
       state.crowdCount = 47;
+      state.crowdDensity = 'relaxed';
       state.handsUpPct = 0;
       state.crowdSource = 'even';
       state.crowdShape = 'center';
@@ -1939,6 +1990,7 @@
       document.getElementById('sightline-chk').checked = true;
       document.getElementById('labels-chk').checked = true;
       document.querySelector('[data-perf="bride"]').click();
+      document.querySelector('[data-density="relaxed"]').click();
       document.querySelector('[data-source="even"]').click();
       document.querySelector('[data-shape="center"]').click();
       document.querySelector('[data-shiftmode="all"]').click();
@@ -1951,6 +2003,7 @@
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
+      syncOverlayPositions();
     });
 
     // =========================================================================
@@ -1959,24 +2012,21 @@
     let clockTime = 0;
     function animate() {
       requestAnimationFrame(animate);
-      clockTime += 0.015;
+      clockTime += 0.012;
 
-      // Subtle live stage beam sway
       if (state.showStageLighting) {
         beamCones.forEach((cone, idx) => {
-          cone.material.opacity = 0.065 + Math.sin(clockTime + idx * 1.1) * 0.02;
+          cone.material.opacity = 0.038 + Math.sin(clockTime + idx * 1.1) * 0.01;
         });
       }
 
       const w = window.innerWidth;
       const h = window.innerHeight;
 
-      // 1) Main Full Viewport
       renderer.setScissorTest(false);
       renderer.setViewport(0, 0, w, h);
       renderer.render(scene, camera);
 
-      // 2) Picture-in-Picture Viewport
       if (state.showPip) {
         const frame = document.getElementById('pip-frame');
         const rect = frame.getBoundingClientRect();
@@ -1989,7 +2039,6 @@
           pipCamera.aspect = pw / ph;
           pipCamera.updateProjectionMatrix();
 
-          // Hide sightline lasers inside PiP when PiP is seated eye-view for clean human vision
           const prevSightVis = sightlineGroup.visible;
           const prevLabelVis = labelGroup.visible;
           if (state.cameraMode !== 'seated') {
@@ -2015,6 +2064,7 @@
       buildVenue();
       syncControlPanelVisibility();
       syncPipVisibility();
+      syncOverlayPositions();
       syncCompareButtons();
       rebuildScene();
       applyCameraMode('orbit');
