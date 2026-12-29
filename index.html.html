@@ -1,0 +1,2160 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>BLUE LIVE 広島 3D立体＆目線シミュレーター</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #181a1f;
+      color: #f3f4f6;
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #323640;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e2c799;
+      border: 2px solid #181a1f;
+      cursor: pointer;
+      box-shadow: 0 0 0 2px rgba(226, 199, 153, 0.3);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #e2c799;
+      border: 2px solid #181a1f;
+      cursor: pointer;
+    }
+    .panel-scroll::-webkit-scrollbar { width: 5px; }
+    .panel-scroll::-webkit-scrollbar-track { background: transparent; }
+    .panel-scroll::-webkit-scrollbar-thumb { background: #3f4450; border-radius: 999px; }
+    .glass-panel {
+      background: rgba(24, 26, 31, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+    }
+    #pip-frame {
+      position: fixed;
+      top: 66px;
+      left: 12px;
+      width: 264px;
+      height: 158px;
+      z-index: 15;
+      border-radius: 12px;
+      border: 1.5px solid rgba(226, 199, 153, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    @media (max-width: 640px) {
+      #pip-frame {
+        width: 184px;
+        height: 112px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top Bar -->
+  <header id="top-header" class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+    <div class="glass-panel rounded-xl px-3 py-2 flex items-center gap-2.5 pointer-events-auto shadow-lg">
+      <div class="w-2.5 h-2.5 rounded-full bg-amber-200/90"></div>
+      <div>
+        <h1 class="text-xs sm:text-sm font-bold tracking-tight text-stone-100 leading-tight">BLUE LIVE 広島 3D目線シミュレーター</h1>
+        <p class="text-[10px] text-stone-400 leading-tight">式場正式寸法 (卓Φ1500/1400・椅子500角・ステージH=760mm・全14卓94名)</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 pointer-events-auto flex-wrap">
+      <!-- Instant A/B Before-After Compare -->
+      <div class="glass-panel rounded-xl p-1 flex items-center gap-1 shadow-lg" title="図面どおり(0mm)と後退案をワンクリック比較">
+        <button id="cmp-a-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors bg-stone-200 text-stone-900">A: 図面 0mm</button>
+        <button id="cmp-b-btn" class="px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors text-stone-300 hover:bg-stone-800">B: 案 +600mm</button>
+      </div>
+
+      <!-- Camera Buttons -->
+      <div class="glass-panel rounded-xl p-1 flex items-center gap-1 shadow-lg overflow-x-auto max-w-full">
+        <button data-cam="orbit" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors bg-stone-200 text-stone-900">全体俯瞰</button>
+        <button data-cam="side" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">真横断面</button>
+        <button data-cam="seated" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">着席目線</button>
+        <button data-cam="standing" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">立ち見目線</button>
+        <button data-cam="skip" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">段差+60cm</button>
+        <button data-cam="stage" class="cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors text-stone-300 hover:bg-stone-800">演者目線</button>
+      </div>
+
+      <!-- PiP Toggle -->
+      <button id="toggle-pip-btn" class="glass-panel rounded-xl px-2.5 py-2 text-xs font-semibold text-amber-200 hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-lg" title="2画面ワイプの表示切替">
+        <i data-lucide="picture-in-picture-2" class="w-4 h-4"></i>
+        <span class="hidden md:inline">ワイプ</span>
+      </button>
+
+      <!-- Settings Panel Toggle -->
+      <button id="toggle-panel-btn" class="glass-panel rounded-xl px-3 py-2 text-xs font-semibold text-stone-200 hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-lg" title="設定パネルを開閉">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-amber-200"></i>
+        <span class="hidden sm:inline">設定</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Picture-in-Picture (PiP) Overlay Frame -->
+  <div id="pip-frame">
+    <div class="absolute top-0 inset-x-0 px-2.5 py-1 bg-stone-950/75 backdrop-blur-sm flex items-center justify-between border-b border-white/10 pointer-events-auto">
+      <span id="pip-title" class="text-[10px] font-semibold text-amber-200 truncate">ワイプ: B卓(後方席) 着席目線</span>
+      <button id="pip-swap-btn" class="text-[10px] text-stone-300 hover:text-white flex items-center gap-0.5 shrink-0 ml-1" title="メイン画面に切り替え">
+        <i data-lucide="maximize-2" class="w-3 h-3"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Live Sightline Verdict, Heatmap Scoreboard & Stats HUD (Bottom Left) -->
+  <section id="hud-card" class="fixed bottom-3 left-3 z-20 glass-panel rounded-xl p-3 max-w-xs sm:max-w-sm shadow-xl pointer-events-auto">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <span class="text-[11px] font-semibold text-stone-300 flex items-center gap-1.5">
+        <i data-lucide="eye" class="w-3.5 h-3.5 text-amber-200"></i>
+        <span id="hud-seat-label">B卓(後方席) 着席目線</span>
+      </span>
+      <span id="hud-target-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-400/15 text-rose-200 border border-rose-300/30">新婦基準 150cm</span>
+    </div>
+    <div id="hud-verdict-box" class="rounded-lg px-2.5 py-2 bg-emerald-500/10 border border-emerald-400/25 mb-2">
+      <div class="flex items-center gap-2">
+        <span id="hud-verdict-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="hud-verdict-title" class="text-xs font-bold text-emerald-300">視界良好（胸〜顔までクリア）</span>
+      </div>
+      <p id="hud-verdict-desc" class="text-[11px] text-stone-300 mt-0.5 leading-snug">前に立見客がいないため、ステージ全体が見渡せます。</p>
+    </div>
+
+    <!-- All-14-Tables Heatmap Summary Bar -->
+    <div class="bg-stone-900/75 rounded-lg px-2.5 py-1.5 mb-2 border border-white/10">
+      <div class="flex items-center justify-between text-[10px] text-stone-400 mb-1">
+        <span>全14卓 視界ヒートマップ集計</span>
+        <span id="hud-heatmap-ratio" class="font-mono text-stone-300">良好 0 / 14卓</span>
+      </div>
+      <div class="grid grid-cols-3 gap-1 text-center text-[10px] font-semibold">
+        <div class="rounded bg-emerald-500/15 text-emerald-300 py-0.5 border border-emerald-500/20">良好 <span id="hm-good-cnt">0</span>卓</div>
+        <div class="rounded bg-amber-500/15 text-amber-200 py-0.5 border border-amber-400/20">顔のみ <span id="hm-partial-cnt">0</span>卓</div>
+        <div class="rounded bg-rose-500/15 text-rose-300 py-0.5 border border-rose-400/20">遮蔽 <span id="hm-poor-cnt">0</span>卓</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-1.5 text-center">
+      <div class="bg-stone-900/70 rounded-lg py-1.5 px-1">
+        <div class="text-[10px] text-stone-400">ステージ前</div>
+        <div id="hud-standing-count" class="text-xs font-bold text-amber-200">47名</div>
+      </div>
+      <div class="bg-stone-900/70 rounded-lg py-1.5 px-1">
+        <div class="text-[10px] text-stone-400">着席中</div>
+        <div id="hud-seated-count" class="text-xs font-bold text-stone-200">47名</div>
+      </div>
+      <div class="bg-stone-900/70 rounded-lg py-1.5 px-1">
+        <div class="text-[10px] text-stone-400">最前隙間</div>
+        <div id="hud-front-gap" class="text-xs font-bold text-stone-100">1,050mm</div>
+      </div>
+    </div>
+    <div id="hud-drag-hint" class="text-[10px] text-stone-400 mt-1.5 flex items-center justify-between">
+      <span>ドラッグ: 回転 / ホイール: ズーム / 右ドラッグ: 移動</span>
+    </div>
+  </section>
+
+  <!-- Right Collapsible Control Panel -->
+  <aside id="control-panel" class="fixed top-16 right-3 bottom-3 z-20 w-72 sm:w-80 glass-panel rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-transform duration-200">
+    <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between shrink-0">
+      <span class="text-xs font-bold text-stone-100 tracking-wide flex items-center gap-1.5">
+        <i data-lucide="settings-2" class="w-4 h-4 text-amber-200"></i>
+        シミュレーション条件
+      </span>
+      <button id="reset-btn" class="text-[11px] text-stone-400 hover:text-amber-200 transition-colors flex items-center gap-1">
+        <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+        初期値
+      </button>
+    </div>
+
+    <div class="p-4 space-y-4 overflow-y-auto panel-scroll flex-1 text-xs">
+      <!-- 1. Performer Height Preset -->
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="font-semibold text-stone-200">ステージ演者の基準身長</label>
+          <span id="perf-height-readout" class="text-[11px] text-rose-200 font-mono">頭頂 2,260mm</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+          <button data-perf="bride" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors bg-rose-300 text-stone-900">新婦 150cm</button>
+          <button data-perf="groom" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors text-stone-300 hover:bg-stone-800">新郎 170cm</button>
+          <button data-perf="both" class="perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors text-stone-300 hover:bg-stone-800">両方同時</button>
+        </div>
+        <p class="text-[10px] text-stone-400 mt-1">ステージ高760mm＋身長。新婦(白ドレス)・新郎(タキシード)再現。</p>
+      </div>
+
+      <!-- 2. Crowd Gathering Count & Natural Density -->
+      <div class="pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="crowd-slider" class="font-semibold text-stone-200">ステージ前に集まる人数</label>
+          <span id="crowd-val" class="font-mono font-bold text-amber-200 text-sm">47名 <span class="text-[10px] text-stone-400">(50%)</span></span>
+        </div>
+        <input id="crowd-slider" type="range" min="0" max="94" step="1" value="47" />
+        <div class="grid grid-cols-4 gap-1 mt-2">
+          <button data-crowd="0" class="crowd-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">0名(全員着席)</button>
+          <button data-crowd="25" class="crowd-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">25名</button>
+          <button data-crowd="47" class="crowd-preset py-1 rounded-lg bg-amber-200/20 border border-amber-200/40 text-[11px] text-amber-200 font-semibold">47名(半分)</button>
+          <button data-crowd="70" class="crowd-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">70名</button>
+        </div>
+
+        <!-- Crowd Density (Spacing) -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-stone-200">立ち方のゆとり（密集度）</label>
+            <span id="density-desc" class="text-[10px] text-stone-400">約80cm間隔・自然散らばり</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-density="relaxed" class="density-btn py-1.5 rounded-lg text-[11px] font-semibold bg-amber-200 text-stone-900">ゆったり</button>
+            <button data-density="moderate" class="density-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">やや詰め</button>
+            <button data-density="packed" class="density-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">ギュウギュウ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Hands-Up / Phone-Up Excitement -->
+      <div class="pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="handsup-slider" class="font-semibold text-stone-200">盛り上がり（手上げ・スマホ撮影）</label>
+          <span id="handsup-val" class="font-mono font-bold text-amber-200">0%</span>
+        </div>
+        <input id="handsup-slider" type="range" min="0" max="100" step="10" value="0" />
+        <div class="grid grid-cols-3 gap-1 mt-1.5">
+          <button data-handsup="0" class="handsup-preset py-1 rounded-lg bg-stone-200/15 border border-stone-200/30 text-[11px] text-stone-200 font-semibold">0% (通常)</button>
+          <button data-handsup="30" class="handsup-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">30% (サビ)</button>
+          <button data-handsup="70" class="handsup-preset py-1 rounded-lg bg-stone-800/90 hover:bg-stone-700 text-[11px] text-stone-200">70% (最高潮)</button>
+        </div>
+      </div>
+
+      <!-- 4. Crowd Gathering Pattern -->
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <div>
+          <label class="font-semibold text-stone-200 block mb-1.5">誰が前に出るか（立ち上がり方）</label>
+          <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-source="even" class="source-btn py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">全卓から均等</button>
+            <button data-source="front" class="source-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">前方卓(A-C)優先</button>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-stone-200 block mb-1.5">ステージ前の並び方</label>
+          <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-shape="center" class="shape-btn py-1.5 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">中央集中(半円)</button>
+            <button data-shape="wide" class="shape-btn py-1.5 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">横広がり(全幅)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Front Row Shift (Lowering Tables) & Chair Pull-Out -->
+      <div class="pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="shift-slider" class="font-semibold text-stone-200">最前列テーブルを後ろに下げる</label>
+          <span id="shift-val" class="font-mono font-bold text-amber-200">+0 mm</span>
+        </div>
+        <input id="shift-slider" type="range" min="0" max="1500" step="100" value="0" />
+        <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10 mt-2">
+          <button data-shiftmode="all" class="shiftmode-btn py-1 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">全列少しずつ詰める</button>
+          <button data-shiftmode="row1" class="shiftmode-btn py-1 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">最前列(A-C)のみ</button>
+        </div>
+        <!-- Live Clearance Readout -->
+        <div class="mt-2 bg-stone-900/80 rounded-xl p-2 border border-white/10 space-y-1 text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-stone-400">ステージ〜1列目椅子:</span>
+            <span id="clr-front" class="font-mono font-semibold text-emerald-300">1,050 mm</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-400">1〜2列目 通路幅:</span>
+            <span id="clr-row12" class="font-mono font-semibold text-stone-200">930 mm</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-stone-400">4列目〜段差境界:</span>
+            <span id="clr-rear" class="font-mono font-semibold text-stone-200">650 mm</span>
+          </div>
+        </div>
+        <!-- Chair Pull-Out Depth (500x500mm official chairs) -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-stone-200">椅子の引き幅（500×500mm）</label>
+            <span id="chair-pull-desc" class="text-[10px] text-stone-400">天板端＋500mm</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-chairpull="tucked" class="chairpull-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">収納 300mm</button>
+            <button data-chairpull="standard" class="chairpull-btn py-1 rounded-lg text-[10px] font-semibold bg-amber-200 text-stone-900">標準 500mm</button>
+            <button data-chairpull="relaxed" class="chairpull-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">ゆったり 600mm</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Guest Average Height -->
+      <div class="pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-1">
+          <label for="guest-height-slider" class="font-semibold text-stone-200">ゲスト平均身長</label>
+          <span id="guest-height-val" class="font-mono font-bold text-stone-100">170 cm</span>
+        </div>
+        <input id="guest-height-slider" type="range" min="155" max="180" step="1" value="170" />
+        <label class="flex items-center gap-2 mt-2 cursor-pointer text-[11px] text-stone-300">
+          <input id="height-variance-chk" type="checkbox" checked class="rounded border-stone-600 bg-stone-800 text-amber-300 focus:ring-0" />
+          身長の自然なバラつき (±6cm) を入れる
+        </label>
+      </div>
+
+      <!-- 7. Seated Table Selector (A - N) + Seat Position Around Table -->
+      <div class="pt-3 border-t border-white/10">
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="font-semibold text-stone-200">着席目線の確認テーブル</label>
+          <span class="text-[10px] text-stone-400">丸印=視界判定</span>
+        </div>
+        <div id="table-grid" class="grid grid-cols-4 gap-1">
+          <!-- Populated via JS -->
+        </div>
+        <div class="mt-2.5">
+          <label class="text-[11px] font-medium text-stone-300 block mb-1">円卓内の席位置（ステージ向き）</label>
+          <div class="grid grid-cols-4 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-seatpos="front" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">前方席</button>
+            <button data-seatpos="sideL" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">左横席</button>
+            <button data-seatpos="sideR" class="seatpos-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">右横席</button>
+            <button data-seatpos="back" class="seatpos-btn py-1 rounded-lg text-[10px] font-semibold bg-stone-200 text-stone-900">後方席</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 8. Visual Guides & Atmosphere -->
+      <div class="pt-3 border-t border-white/10 space-y-2">
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-stone-200 font-medium">全14卓 視界ヒートマップ</span>
+          <input id="heatmap-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-stone-200 font-medium">ステージ照明（暖色スポット）</span>
+          <input id="lighting-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-stone-200 font-medium">視線ライン（サイトライン）表示</span>
+          <input id="sightline-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-stone-200 font-medium">卓ラベル・寸法グリッド表示</span>
+          <input id="labels-chk" type="checkbox" checked class="w-4 h-4 rounded border-stone-600 bg-stone-800 text-amber-300" />
+        </label>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT CAD BLUEPRINT DATA (BLUE LIVE HIROSHIMA 1:100, units in meters)
+    // =========================================================================
+    const VENUE = {
+      floorWidth: 14.48,       // 壁柱内法 14,480mm
+      floorDepth: 15.00,       // 1Fフロア奥行 15,000mm (Z: 0 -> 15.0)
+      stageDepth: 6.40,        // ステージ奥行 6,400mm (Z: -6.4 -> 0)
+      stageHeight: 0.76,       // ステージ高 H=760mm
+      stageOpening: 11.68,     // ステージ開口 11,680mm (SP間)
+      skipHeight: 0.60,        // 後方スキップエリア段差 +600mm
+      skipDepth: 3.70,         // 後方フロア奥行 3,700mm (Z: 15.0 -> 18.7)
+      ceilingHeight: 5.40,
+      chairSize: 0.50,         // 式場正式 椅子 500×500mm
+      seatedEyeHeight: 1.15,   // 着席時目線高さ 1,150mm
+    };
+
+    const CHAIR_PULL_SPECS = {
+      tucked:   { offset: 0.30, desc: '天板端＋300mm (立見収納)' },
+      standard: { offset: 0.50, desc: '天板端＋500mm (標準着席)' },
+      relaxed:  { offset: 0.60, desc: '天板端＋600mm (ゆったり)' },
+    };
+
+    // Official venue table sizes: 7/8-seat = Φ1,500mm, 6-seat = Φ1,400mm (center coords kept from CAD)
+    const BASE_TABLES = [
+      { id: 'A', row: 1, x: -3.55, z: 2.40, dia: 1.50, seats: 7 },
+      { id: 'B', row: 1, x:  0.00, z: 2.40, dia: 1.50, seats: 7 },
+      { id: 'C', row: 1, x:  3.55, z: 2.40, dia: 1.50, seats: 7 },
+      { id: 'D', row: 2, x: -5.24, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'E', row: 2, x: -1.78, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'F', row: 2, x:  1.78, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'G', row: 2, x:  5.24, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'H', row: 3, x: -4.73, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'I', row: 3, x: -1.61, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'J', row: 3, x:  1.61, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'K', row: 3, x:  4.73, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'L', row: 4, x: -4.28, z: 13.00, dia: 1.50, seats: 8, childSeats: 2 },
+      { id: 'M', row: 4, x:  0.00, z: 13.00, dia: 1.40, seats: 6 },
+      { id: 'N', row: 4, x:  4.28, z: 13.00, dia: 1.50, seats: 7 },
+    ];
+
+    const SEAT_POS_LABELS = {
+      front: '前方席',
+      sideL: '左横席',
+      sideR: '右横席',
+      back: '後方席',
+    };
+
+    const DENSITY_SPECS = {
+      relaxed:  { dx: 0.80, dz: 0.76, jitter: 0.14, desc: '約80cm間隔・自然散らばり' },
+      moderate: { dx: 0.64, dz: 0.58, jitter: 0.09, desc: '約64cm間隔・やや詰め' },
+      packed:   { dx: 0.48, dz: 0.42, jitter: 0.03, desc: '約48cm間隔・誘導ギュウ詰め' },
+    };
+
+    function mulberry32(seed) {
+      return function() {
+        let t = seed += 0x6D2B79F5;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    const GUESTS = [];
+    (function initGuests() {
+      const rand = mulberry32(20270130);
+      let idx = 0;
+      // Tasteful formal wedding guest attire palette (charcoal, navy, taupe, dusty burgundy, sage, slate, espresso)
+      const formalPalette = [0x2d3138, 0x243042, 0x6b625b, 0x5c3640, 0x3d4f48, 0x444852, 0x3a322d, 0x7a6f66];
+      function getSeatAngle(tbl, s) {
+        // 6-seat tables: 30, 90, 150, 210, 270, 330 deg -> backs directly to left/right side walls (90/270), zero backs directly to stage (180)!
+        if (tbl.seats === 6) {
+          return (s / 6) * Math.PI * 2 + Math.PI / 6;
+        }
+        // 7-seat tables: start at 0 deg (facing stage) so none has back directly to stage (180 deg)
+        if (tbl.seats === 7) {
+          return (s / 7) * Math.PI * 2;
+        }
+        // 8-seat L table (6 adults + 2 toddlers): offset by 22.5 deg so none has back directly to stage
+        return (s / tbl.seats) * Math.PI * 2 + Math.PI / tbl.seats;
+      }
+
+      BASE_TABLES.forEach((tbl) => {
+        for (let s = 0; s < tbl.seats; s++) {
+          const angle = getSeatAngle(tbl, s);
+          const variance = (rand() - 0.5) * 0.12; // ±6cm
+          const isChild = tbl.id === 'L' && s >= 6; // 3歳 & 1歳のお子様2名
+          GUESTS.push({
+            id: idx++,
+            tableId: tbl.id,
+            row: tbl.row,
+            seatIndex: s,
+            angle,
+            isChild,
+            heightVariance: variance,
+            handsUpRand: rand(),
+            hasPhone: rand() < 0.38,
+            shirtColor: formalPalette[idx % formalPalette.length],
+            isStanding: false,
+            isHandsUp: false,
+            posX: 0,
+            posZ: 0,
+            currentHeight: isChild ? 0.90 : 1.70,
+          });
+        }
+      });
+    })();
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      perfMode: 'bride',        // 'bride' (150cm) | 'groom' (170cm) | 'both'
+      crowdCount: 47,           // 0..94
+      crowdDensity: 'relaxed',  // 'relaxed' | 'moderate' | 'packed'
+      handsUpPct: 0,            // 0..100
+      crowdSource: 'even',      // 'even' | 'front'
+      crowdShape: 'center',     // 'center' | 'wide'
+      frontShiftMm: 0,          // 0..1000
+      savedPlanBShiftMm: 600,
+      shiftMode: 'all',         // 'all' | 'row1'
+      chairPullMode: 'standard', // 'tucked' | 'standard' | 'relaxed'
+      guestHeightCm: 170,       // 155..180
+      heightVariance: true,
+      selectedTable: 'B',       // 'A'..'N'
+      seatPosition: 'back',     // 'front' | 'sideL' | 'sideR' | 'back'
+      cameraMode: 'orbit',      // 'orbit' | 'side' | 'seated' | 'standing' | 'skip' | 'stage'
+      showHeatmap: true,
+      showStageLighting: true,
+      showSightlines: true,
+      showLabels: true,
+      showPip: true,
+      panelOpen: window.innerWidth >= 768,
+    };
+
+    // =========================================================================
+    // 3. THREE.JS SCENE, CAMERAS & RENDERER (CALM ARCHITECTURAL LIGHTING)
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x181a1f);
+    scene.fog = new THREE.FogExp2(0x181a1f, 0.011);
+
+    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+    const pipCamera = new THREE.PerspectiveCamera(54, 264 / 158, 0.1, 100);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    // Balanced, calm neutral architectural lights (no harsh blue cast)
+    const ambientLight = new THREE.AmbientLight(0xf5f3ef, 0.64);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0x2c2e35, 0.48);
+    scene.add(hemiLight);
+
+    const mainDirLight = new THREE.DirectionalLight(0xfff9f0, 0.68);
+    mainDirLight.position.set(8, 17, 11);
+    mainDirLight.castShadow = true;
+    mainDirLight.shadow.mapSize.width = 1024;
+    mainDirLight.shadow.mapSize.height = 1024;
+    mainDirLight.shadow.camera.near = 2;
+    mainDirLight.shadow.camera.far = 40;
+    mainDirLight.shadow.camera.left = -14;
+    mainDirLight.shadow.camera.right = 14;
+    mainDirLight.shadow.camera.top = 14;
+    mainDirLight.shadow.camera.bottom = -14;
+    scene.add(mainDirLight);
+
+    // Scene Groups
+    const venueGroup = new THREE.Group();
+    const lightingGroup = new THREE.Group();
+    const tablesGroup = new THREE.Group();
+    const guestsGroup = new THREE.Group();
+    const performersGroup = new THREE.Group();
+    const sightlineGroup = new THREE.Group();
+    const labelGroup = new THREE.Group();
+    scene.add(venueGroup, lightingGroup, tablesGroup, guestsGroup, performersGroup, sightlineGroup, labelGroup);
+
+    // Helper: clean minimal floating label sprite
+    function makeTextSprite(text, bgColor = 'rgba(24,26,31,0.85)', textColor = '#f5f5f4', scale = 1.0, borderColor = 'rgba(255,255,255,0.22)') {
+      const canvas = document.createElement('canvas');
+      canvas.width = 384;
+      canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.beginPath();
+      ctx.roundRect(12, 16, 360, 64, 16);
+      ctx.fill();
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 4;
+      ctx.stroke();
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 30px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 192, 49, 336);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(1.85 * scale, 0.46 * scale, 1);
+      return sprite;
+    }
+
+    // Helper: Refined Backstage Screen (Warm Charcoal & Champagne Gold)
+    function createStageScreenMesh() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1024;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, 1024, 512);
+      grad.addColorStop(0, '#1c1d22');
+      grad.addColorStop(0.5, '#252328');
+      grad.addColorStop(1, '#1c1b20');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Soft champagne warm bokeh
+      [
+        { x: 220, y: 150, r: 100, c: 'rgba(226,199,153,0.09)' },
+        { x: 800, y: 170, r: 120, c: 'rgba(226,199,153,0.08)' },
+        { x: 512, y: 260, r: 170, c: 'rgba(255,244,224,0.06)' },
+      ].forEach(b => {
+        ctx.fillStyle = b.c;
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      ctx.strokeStyle = 'rgba(226,199,153,0.32)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(32, 32, 960, 448);
+
+      ctx.fillStyle = '#f5f2ec';
+      ctx.font = 'bold 62px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('WEDDING LIVE', 512, 225);
+
+      ctx.fillStyle = '#e2c799';
+      ctx.font = '600 30px Inter, sans-serif';
+      ctx.fillText('BLUE LIVE HIROSHIMA  •  2027.01.30', 512, 295);
+
+      ctx.fillStyle = '#9ca3af';
+      ctx.font = '500 21px Inter, sans-serif';
+      ctx.fillText('SCREEN 5.4m × 2.7m', 512, 365);
+
+      const tex = new THREE.CanvasTexture(canvas);
+      const mat = new THREE.MeshBasicMaterial({ map: tex });
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 2.7), mat);
+      screen.position.set(0, 3.25, -VENUE.stageDepth + 0.08);
+      return screen;
+    }
+
+    // =========================================================================
+    // 4. BUILD STATIC VENUE & SOFT WARM STAGE LIGHTING
+    // =========================================================================
+    const beamCones = [];
+    function buildVenue() {
+      // 1F Main Floor (Warm Charcoal)
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(VENUE.floorWidth, VENUE.floorDepth),
+        new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.88, metalness: 0.05 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.position.set(0, 0, VENUE.floorDepth / 2);
+      floor.receiveShadow = true;
+      venueGroup.add(floor);
+
+      // Subtle 1m CAD Grid
+      const gridHelper = new THREE.GridHelper(16, 16, 0x3d424d, 0x30343e);
+      gridHelper.position.set(0, 0.005, 7.5);
+      labelGroup.add(gridHelper);
+
+      // Stage (Matte Charcoal / Dark Wood, H=0.76m)
+      const stage = new THREE.Mesh(
+        new THREE.BoxGeometry(VENUE.floorWidth, VENUE.stageHeight, VENUE.stageDepth),
+        new THREE.MeshStandardMaterial({ color: 0x1f2026, roughness: 0.78, metalness: 0.08 })
+      );
+      stage.position.set(0, VENUE.stageHeight / 2, -VENUE.stageDepth / 2);
+      stage.receiveShadow = true;
+      stage.castShadow = true;
+      venueGroup.add(stage);
+
+      // Champagne Gold Stage Front Edge
+      const edge = new THREE.Mesh(
+        new THREE.BoxGeometry(VENUE.stageOpening, 0.04, 0.05),
+        new THREE.MeshBasicMaterial({ color: 0xd4b483 })
+      );
+      edge.position.set(0, VENUE.stageHeight - 0.02, 0.01);
+      venueGroup.add(edge);
+
+      // Stage Stairs Left & Right
+      const stairMat = new THREE.MeshStandardMaterial({ color: 0x2f323b, roughness: 0.85 });
+      [-5.2, 5.2].forEach((sx) => {
+        for (let step = 0; step < 3; step++) {
+          const stepH = VENUE.stageHeight * ((3 - step) / 3);
+          const stepMesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, stepH, 0.30), stairMat);
+          stepMesh.position.set(sx, stepH / 2, 0.15 + step * 0.30);
+          stepMesh.receiveShadow = true;
+          stepMesh.castShadow = true;
+          venueGroup.add(stepMesh);
+        }
+      });
+
+      // Stage Main Speakers (SP)
+      const spMat = new THREE.MeshStandardMaterial({ color: 0x18191e, roughness: 0.7, metalness: 0.2 });
+      [-6.54, 6.54].forEach((spx) => {
+        const sp = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.5, 0.9), spMat);
+        sp.position.set(spx, VENUE.stageHeight + 0.75, -0.55);
+        sp.castShadow = true;
+        venueGroup.add(sp);
+      });
+
+      // Stage Instruments
+      const instMat = new THREE.MeshStandardMaterial({ color: 0x3b3e47, roughness: 0.55, metalness: 0.35 });
+      const drumMat = new THREE.MeshStandardMaterial({ color: 0xa1a1aa, roughness: 0.35, metalness: 0.65 });
+      const bassDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.45, 20), drumMat);
+      bassDrum.rotation.x = Math.PI / 2;
+      bassDrum.position.set(0, VENUE.stageHeight + 0.36, -4.6);
+      venueGroup.add(bassDrum);
+      [-0.55, 0.55].forEach((cx) => {
+        const cymStand = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.3, 8), drumMat);
+        cymStand.position.set(cx, VENUE.stageHeight + 0.65, -4.4);
+        venueGroup.add(cymStand);
+        const cym = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.02, 16),
+          new THREE.MeshStandardMaterial({ color: 0xd4b483, metalness: 0.75, roughness: 0.25 })
+        );
+        cym.position.set(cx, VENUE.stageHeight + 1.3, -4.4);
+        venueGroup.add(cym);
+      });
+      const baAmp = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.1, 0.55), spMat);
+      baAmp.position.set(-2.8, VENUE.stageHeight + 0.55, -4.8);
+      venueGroup.add(baAmp);
+      const jcAmp = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.45), spMat);
+      jcAmp.position.set(1.9, VENUE.stageHeight + 0.375, -4.8);
+      venueGroup.add(jcAmp);
+      const marshall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.3, 0.45), spMat);
+      marshall.position.set(2.9, VENUE.stageHeight + 0.65, -4.8);
+      venueGroup.add(marshall);
+      const kbStand = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 0.45), instMat);
+      kbStand.position.set(4.1, VENUE.stageHeight + 0.4, -2.5);
+      kbStand.rotation.y = -0.35;
+      venueGroup.add(kbStand);
+      [-0.8, 0.8].forEach((mx) => {
+        const mon = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.38), spMat);
+        mon.position.set(mx, VENUE.stageHeight + 0.16, -0.45);
+        venueGroup.add(mon);
+      });
+
+      // Overhead Truss & Gentle Warm Champagne Spotlights (Calm, non-glaring)
+      const trussMat = new THREE.MeshStandardMaterial({ color: 0x3f434e, metalness: 0.6, roughness: 0.4 });
+      [-0.6, -4.2].forEach((tz) => {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.16, 0.16), trussMat);
+        bar.position.set(0, 4.75, tz);
+        lightingGroup.add(bar);
+      });
+
+      const beamSpecs = [
+        { x: -3.2, z: -0.6, tx: -1.4, tz: -1.35, color: 0xffe8cc },
+        { x: -1.1, z: -0.6, tx: -0.5, tz: -1.35, color: 0xfff3db },
+        { x:  1.1, z: -0.6, tx:  0.5, tz: -1.35, color: 0xfff3db },
+        { x:  3.2, z: -0.6, tx:  1.4, tz: -1.35, color: 0xffe8cc },
+      ];
+      beamSpecs.forEach((b) => {
+        const lamp = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.08, 0.10, 0.20, 10),
+          new THREE.MeshStandardMaterial({ color: 0x1c1e24, metalness: 0.5 })
+        );
+        lamp.position.set(b.x, 4.60, b.z);
+        lightingGroup.add(lamp);
+
+        const start = new THREE.Vector3(b.x, 4.55, b.z);
+        const end = new THREE.Vector3(b.tx, VENUE.stageHeight + 0.1, b.tz);
+        const dist = start.distanceTo(end);
+        const coneGeo = new THREE.ConeGeometry(1.05, dist, 20, 1, true);
+        coneGeo.translate(0, -dist / 2, 0);
+        coneGeo.rotateX(Math.PI / 2);
+        const coneMat = new THREE.MeshBasicMaterial({
+          color: b.color,
+          transparent: true,
+          opacity: 0.042,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        const cone = new THREE.Mesh(coneGeo, coneMat);
+        cone.position.copy(start);
+        cone.lookAt(end);
+        lightingGroup.add(cone);
+        beamCones.push(cone);
+      });
+
+      const spotWarmL = new THREE.PointLight(0xfff1d6, 0.95, 13);
+      spotWarmL.position.set(-2.2, 4.3, -1.0);
+      lightingGroup.add(spotWarmL);
+
+      const spotWarmR = new THREE.PointLight(0xfff1d6, 0.95, 13);
+      spotWarmR.position.set(2.2, 4.3, -1.0);
+      lightingGroup.add(spotWarmR);
+
+      // Rear Skip Area (+600mm raised floor)
+      const skip = new THREE.Mesh(
+        new THREE.BoxGeometry(VENUE.floorWidth, VENUE.skipHeight, VENUE.skipDepth),
+        new THREE.MeshStandardMaterial({ color: 0x2d3038, roughness: 0.85 })
+      );
+      skip.position.set(0, VENUE.skipHeight / 2, VENUE.floorDepth + VENUE.skipDepth / 2);
+      skip.receiveShadow = true;
+      venueGroup.add(skip);
+
+      const skipEdge = new THREE.Mesh(
+        new THREE.BoxGeometry(VENUE.floorWidth, 0.03, 0.06),
+        new THREE.MeshBasicMaterial({ color: 0xc8a97e })
+      );
+      skipEdge.position.set(0, VENUE.skipHeight + 0.01, VENUE.floorDepth + 0.03);
+      venueGroup.add(skipEdge);
+
+      // Left side ramp
+      const ramp = new THREE.Mesh(
+        new THREE.BoxGeometry(1.32, 0.08, 4.2),
+        new THREE.MeshStandardMaterial({ color: 0x353942, roughness: 0.85 })
+      );
+      ramp.position.set(-VENUE.floorWidth / 2 + 0.66, 0.30, 12.9);
+      ramp.rotation.x = Math.atan2(0.60, 4.2);
+      venueGroup.add(ramp);
+
+      // Back stage wall + Screen
+      const backStageWall = new THREE.Mesh(
+        new THREE.PlaneGeometry(VENUE.floorWidth, VENUE.ceilingHeight),
+        new THREE.MeshStandardMaterial({ color: 0x16171c, roughness: 0.95 })
+      );
+      backStageWall.position.set(0, VENUE.ceilingHeight / 2, -VENUE.stageDepth);
+      venueGroup.add(backStageWall);
+      venueGroup.add(createStageScreenMesh());
+
+      // Subtle translucent side walls
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0x2c303a,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+      });
+      [-VENUE.floorWidth / 2, VENUE.floorWidth / 2].forEach((wx) => {
+        const sideWall = new THREE.Mesh(
+          new THREE.PlaneGeometry(VENUE.stageDepth + VENUE.floorDepth + VENUE.skipDepth, VENUE.ceilingHeight),
+          wallMat
+        );
+        sideWall.rotation.y = Math.PI / 2;
+        sideWall.position.set(wx, VENUE.ceilingHeight / 2, (VENUE.floorDepth + VENUE.skipDepth - VENUE.stageDepth) / 2);
+        venueGroup.add(sideWall);
+      });
+
+      // Bride & Groom Base (C卓右横)
+      const baseTbl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.225, 0.225, 0.72, 16),
+        new THREE.MeshStandardMaterial({ color: 0xede8df, roughness: 0.6 })
+      );
+      baseTbl.position.set(5.95, 0.36, 2.40);
+      venueGroup.add(baseTbl);
+      const baseLbl = makeTextSprite('新郎新婦基地', 'rgba(24,26,31,0.86)', '#f3d5d5', 0.70, 'rgba(232,160,176,0.6)');
+      baseLbl.position.set(5.95, 1.35, 2.40);
+      labelGroup.add(baseLbl);
+
+      const stageLbl = makeTextSprite('STAGE H=760mm', 'rgba(24,26,31,0.86)', '#e2c799', 0.78, 'rgba(226,199,153,0.5)');
+      stageLbl.position.set(-4.8, 1.4, -0.3);
+      labelGroup.add(stageLbl);
+
+      const skipLbl = makeTextSprite('段差 +600mm', 'rgba(24,26,31,0.86)', '#e2c799', 0.78, 'rgba(226,199,153,0.5)');
+      skipLbl.position.set(0, 1.3, 15.2);
+      labelGroup.add(skipLbl);
+    }
+
+    // =========================================================================
+    // 5. FORMAL HUMAN SILHOUETTE BUILDER
+    // =========================================================================
+    function createHumanMesh(opts) {
+      const {
+        totalHeight,
+        isSeated = false,
+        role = 'guest',
+        bodyColor = 0x2d3138,
+        headColor = 0xf0d5be,
+        glowRingColor = null,
+        isHandsUp = false,
+        hasPhone = false,
+        standingFloorRing = false,
+      } = opts;
+
+      const group = new THREE.Group();
+      const headRadius = 0.102;
+      const skinMat = new THREE.MeshStandardMaterial({ color: headColor, roughness: 0.62 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: role === 'bride' ? 0x3b261b : 0x1e1c1a, roughness: 0.85 });
+
+      if (isSeated) {
+        const scale = totalHeight / 1.70;
+        const seatedTop = 1.26 * scale;
+        const torsoH = 0.48 * scale;
+        const shoulderY = 0.45 + torsoH - 0.04;
+
+        const legs = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.44, 0.34),
+          new THREE.MeshStandardMaterial({ color: 0x22252b, roughness: 0.9 })
+        );
+        legs.position.set(0, 0.22, 0.08);
+        group.add(legs);
+
+        const torsoMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.75 });
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.13, torsoH, 12), torsoMat);
+        torso.position.set(0, 0.45 + torsoH / 2, -0.02);
+        torso.castShadow = true;
+        group.add(torso);
+
+        const shoulders = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.10, 0.17), torsoMat);
+        shoulders.position.set(0, shoulderY, -0.02);
+        group.add(shoulders);
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.08, 8), skinMat);
+        neck.position.set(0, shoulderY + 0.07, -0.02);
+        group.add(neck);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(headRadius, 14, 12), skinMat);
+        head.position.set(0, seatedTop - headRadius, -0.02);
+        head.castShadow = true;
+        group.add(head);
+
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(headRadius * 1.04, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+        hair.position.set(0, seatedTop - headRadius + 0.01, -0.03);
+        group.add(hair);
+      } else {
+        const legH = totalHeight * 0.46;
+        const torsoH = totalHeight * 0.34;
+        const shoulderY = legH + torsoH - 0.03;
+        const headY = totalHeight - headRadius;
+
+        if (role === 'bride') {
+          // Pearl-white wedding dress
+          const dressMat = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x3b2a2f,
+            emissiveIntensity: 0.12,
+            roughness: 0.45,
+          });
+          const skirt = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.36, legH + 0.10, 18), dressMat);
+          skirt.position.set(0, (legH + 0.10) / 2, 0);
+          skirt.castShadow = true;
+          group.add(skirt);
+
+          const bodice = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.10, torsoH - 0.04, 14), dressMat);
+          bodice.position.set(0, legH + torsoH / 2 + 0.02, 0);
+          bodice.castShadow = true;
+          group.add(bodice);
+
+          // Soft blush-rose ribbon sash
+          const sash = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.115, 0.125, 0.06, 16),
+            new THREE.MeshStandardMaterial({ color: 0xe8a0b0, roughness: 0.45 })
+          );
+          sash.position.set(0, legH + 0.08, 0);
+          group.add(sash);
+
+          [-0.17, 0.17].forEach((ax) => {
+            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.42, 8), skinMat);
+            arm.position.set(ax, shoulderY - 0.18, 0.04);
+            arm.rotation.x = -0.35;
+            group.add(arm);
+          });
+
+          const veil = new THREE.Mesh(
+            new THREE.ConeGeometry(0.20, 0.55, 12, 1, true),
+            new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, side: THREE.DoubleSide })
+          );
+          veil.position.set(0, headY - 0.22, -0.10);
+          veil.rotation.x = 0.25;
+          group.add(veil);
+        } else {
+          const pantsColor = role === 'groom' ? 0x16181d : 0x22252b;
+          const legs = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.13, 0.11, legH, 10),
+            new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.88 })
+          );
+          legs.position.set(0, legH / 2, 0);
+          legs.castShadow = true;
+          group.add(legs);
+
+          const jacketColor = role === 'groom' ? 0x16181d : bodyColor;
+          const torsoMat = new THREE.MeshStandardMaterial({ color: jacketColor, roughness: 0.72 });
+          const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, torsoH, 12), torsoMat);
+          torso.position.set(0, legH + torsoH / 2, 0);
+          torso.castShadow = true;
+          group.add(torso);
+
+          const shoulderW = role === 'groom' ? 0.44 : 0.41;
+          const shoulders = new THREE.Mesh(new THREE.BoxGeometry(shoulderW, 0.11, 0.17), torsoMat);
+          shoulders.position.set(0, shoulderY, 0);
+          shoulders.castShadow = true;
+          group.add(shoulders);
+
+          if (role === 'groom') {
+            const shirt = new THREE.Mesh(
+              new THREE.BoxGeometry(0.11, 0.22, 0.04),
+              new THREE.MeshStandardMaterial({ color: 0xfafaf9, roughness: 0.4 })
+            );
+            shirt.position.set(0, shoulderY - 0.08, 0.13);
+            group.add(shirt);
+            const bow = new THREE.Mesh(
+              new THREE.BoxGeometry(0.08, 0.035, 0.04),
+              new THREE.MeshBasicMaterial({ color: 0xd4b483 })
+            );
+            bow.position.set(0, shoulderY + 0.02, 0.15);
+            group.add(bow);
+          }
+
+          if (isHandsUp) {
+            const raisedArm = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.56, 8), torsoMat);
+            raisedArm.position.set(0.19, shoulderY + 0.25, 0.05);
+            raisedArm.rotation.z = -0.12;
+            raisedArm.castShadow = true;
+            group.add(raisedArm);
+
+            if (hasPhone) {
+              const phone = new THREE.Mesh(
+                new THREE.BoxGeometry(0.08, 0.14, 0.02),
+                new THREE.MeshBasicMaterial({ color: 0xfef3c7 })
+              );
+              phone.position.set(0.22, totalHeight + 0.30, 0.07);
+              group.add(phone);
+            } else {
+              const raisedArm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.52, 8), torsoMat);
+              raisedArm2.position.set(-0.19, shoulderY + 0.23, 0.04);
+              raisedArm2.rotation.z = 0.14;
+              group.add(raisedArm2);
+            }
+          } else {
+            [-shoulderW / 2 - 0.01, shoulderW / 2 + 0.01].forEach((ax) => {
+              const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.035, 0.48, 8), torsoMat);
+              arm.position.set(ax, shoulderY - 0.24, 0);
+              group.add(arm);
+            });
+          }
+        }
+
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 8), skinMat);
+        neck.position.set(0, shoulderY + 0.07, 0);
+        group.add(neck);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(headRadius, 14, 12), skinMat);
+        head.position.set(0, headY, 0);
+        head.castShadow = true;
+        group.add(head);
+
+        const hair = new THREE.Mesh(new THREE.SphereGeometry(headRadius * 1.05, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+        hair.position.set(0, headY + 0.01, -0.01);
+        group.add(hair);
+
+        if (glowRingColor !== null) {
+          const ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.26, 0.35, 24),
+            new THREE.MeshBasicMaterial({ color: glowRingColor, side: THREE.DoubleSide })
+          );
+          ring.rotation.x = -Math.PI / 2;
+          ring.position.set(0, 0.02, 0);
+          group.add(ring);
+        } else if (standingFloorRing) {
+          // Subtle champagne ring at feet so standing guests read clearly in overview
+          const fRing = new THREE.Mesh(
+            new THREE.RingGeometry(0.18, 0.23, 18),
+            new THREE.MeshBasicMaterial({ color: 0xe2c799, transparent: true, opacity: 0.35, side: THREE.DoubleSide })
+          );
+          fRing.rotation.x = -Math.PI / 2;
+          fRing.position.set(0, 0.012, 0);
+          group.add(fRing);
+        }
+      }
+      return group;
+    }
+
+    // =========================================================================
+    // 6. SHIFTED TABLES & CLEARANCES
+    // =========================================================================
+    function getShiftedTables() {
+      const shiftM = state.frontShiftMm / 1000;
+      return BASE_TABLES.map((t) => {
+        let dz = 0;
+        if (state.shiftMode === 'row1') {
+          dz = t.row === 1 ? shiftM : 0;
+        } else {
+          if (t.row === 1) dz = shiftM;
+          else if (t.row === 2) dz = shiftM * 0.72;
+          else if (t.row === 3) dz = shiftM * 0.44;
+          else if (t.row === 4) dz = shiftM * 0.20;
+        }
+        return { ...t, z: t.z + dz };
+      });
+    }
+
+    function getChairOffsetM() {
+      return (CHAIR_PULL_SPECS[state.chairPullMode] || CHAIR_PULL_SPECS.standard).offset;
+    }
+
+    function updateClearanceUI(tables) {
+      const chOff = getChairOffsetM();
+      const r1 = tables.find(t => t.id === 'B');
+      const r2 = tables.find(t => t.id === 'E');
+      const r4 = tables.find(t => t.id === 'L');
+      const frontGapMm = Math.round((r1.z - r1.dia / 2 - chOff) * 1000);
+      const row12GapMm = Math.round((r2.z - r2.dia / 2 - chOff - (r1.z + r1.dia / 2 + chOff)) * 1000);
+      const rearGapMm = Math.round((VENUE.floorDepth - (r4.z + r4.dia / 2 + chOff)) * 1000);
+
+      document.getElementById('clr-front').textContent = `${frontGapMm.toLocaleString()} mm`;
+      document.getElementById('hud-front-gap').textContent = `${frontGapMm.toLocaleString()}mm`;
+
+      const elRow12 = document.getElementById('clr-row12');
+      elRow12.textContent = `${row12GapMm.toLocaleString()} mm`;
+      elRow12.className = 'font-mono font-semibold ' + (row12GapMm < 550 ? 'text-rose-300' : row12GapMm < 750 ? 'text-amber-200' : 'text-stone-200');
+
+      const elRear = document.getElementById('clr-rear');
+      elRear.textContent = `${rearGapMm.toLocaleString()} mm`;
+      elRear.className = 'font-mono font-semibold ' + (rearGapMm < 450 ? 'text-rose-300' : rearGapMm < 580 ? 'text-amber-200' : 'text-stone-200');
+    }
+
+    // =========================================================================
+    // 7. NATURAL STANDING CROWD SLOTS (DENSITY + ORGANIC SCATTER)
+    // =========================================================================
+    function generateStandingSlots(tables) {
+      const spec = DENSITY_SPECS[state.crowdDensity] || DENSITY_SPECS.relaxed;
+      const rand = mulberry32(99123);
+      const slots = [];
+      const minZ = state.crowdDensity === 'relaxed' ? 0.50 : 0.38;
+      const maxZ = 13.80; // Allow relaxed crowd to naturally spread into aisles & mid-floor
+      const dx = spec.dx;
+      const dz = spec.dz;
+
+      let rowIdx = 0;
+      for (let z = minZ; z <= maxZ; z += dz) {
+        const stagger = (rowIdx % 2 === 1) ? dx * 0.5 : 0;
+        for (let x = -5.60 + stagger; x <= 5.60; x += dx) {
+          // Organic natural scatter (not military grid)
+          const jx = x + (rand() - 0.5) * 2 * spec.jitter;
+          const jz = Math.max(0.35, z + (rand() - 0.5) * 2 * spec.jitter);
+
+          // Stay inside stage opening / main floor width
+          if (Math.abs(jx) > 6.20) continue;
+          // Avoid stage stairs left & right
+          if (jz < 1.15 && (Math.abs(jx + 5.2) < 0.75 || Math.abs(jx - 5.2) < 0.75)) continue;
+
+          // Avoid colliding with any table (+ chair margin)
+          let collides = false;
+          const tableMargin = Math.max(0.28, getChairOffsetM() - (state.crowdDensity === 'packed' ? 0.14 : 0.06));
+          for (let i = 0; i < tables.length; i++) {
+            const t = tables[i];
+            if (Math.hypot(jx - t.x, jz - t.z) < t.dia / 2 + tableMargin) {
+              collides = true;
+              break;
+            }
+          }
+          if (!collides) {
+            slots.push({ x: jx, z: jz, tieBreak: (rand() - 0.5) * 0.35 });
+          }
+        }
+        rowIdx++;
+      }
+
+      if (state.crowdShape === 'center') {
+        slots.sort((a, b) => {
+          const da = Math.hypot(a.x * 0.72, a.z * 1.25) + a.tieBreak;
+          const db = Math.hypot(b.x * 0.72, b.z * 1.25) + b.tieBreak;
+          return da - db;
+        });
+      } else {
+        slots.sort((a, b) => {
+          const za = a.z + a.tieBreak * 0.5;
+          const zb = b.z + b.tieBreak * 0.5;
+          if (Math.abs(za - zb) > 0.18) return za - zb;
+          return Math.abs(a.x) - Math.abs(b.x);
+        });
+      }
+      return slots;
+    }
+
+    // =========================================================================
+    // 8. SIGHTLINE RAYCAST & ALL-14-TABLES HEATMAP EVALUATION
+    // =========================================================================
+    let currentTables = [];
+    let currentPerformers = [];
+    let tableVerdicts = {};
+
+    function getSeatedCameraPos(tableId, seatPos = state.seatPosition) {
+      const tbl = currentTables.find(t => t.id === tableId) || currentTables[1];
+      const offset = tbl.dia / 2 + Math.max(0.22, getChairOffsetM() - 0.18);
+      if (seatPos === 'front') return new THREE.Vector3(tbl.x, VENUE.seatedEyeHeight, tbl.z - offset);
+      if (seatPos === 'sideL') return new THREE.Vector3(tbl.x - offset, VENUE.seatedEyeHeight, tbl.z);
+      if (seatPos === 'sideR') return new THREE.Vector3(tbl.x + offset, VENUE.seatedEyeHeight, tbl.z);
+      return new THREE.Vector3(tbl.x, VENUE.seatedEyeHeight, tbl.z + offset);
+    }
+
+    function isRayBlockedByCrowd(origin, target) {
+      const dx = target.x - origin.x;
+      const dy = target.y - origin.y;
+      const dz = target.z - origin.z;
+      const lenSq = dx * dx + dz * dz;
+      if (lenSq < 0.0001) return { blocked: false };
+
+      for (let i = 0; i < GUESTS.length; i++) {
+        const g = GUESTS[i];
+        if (!g.isStanding) continue;
+        const t = ((g.posX - origin.x) * dx + (g.posZ - origin.z) * dz) / lenSq;
+        if (t <= 0.02 || t >= 0.98) continue;
+        const projX = origin.x + t * dx;
+        const projZ = origin.z + t * dz;
+        const dist2D = Math.hypot(g.posX - projX, g.posZ - projZ);
+        const rayY = origin.y + t * dy;
+
+        if (dist2D < 0.20 && rayY < g.currentHeight) {
+          return { blocked: true, hitPoint: new THREE.Vector3(projX, rayY, projZ), byHand: false };
+        }
+        if (g.isHandsUp && dist2D < 0.24 && rayY < g.currentHeight + 0.35) {
+          return { blocked: true, hitPoint: new THREE.Vector3(projX, rayY, projZ), byHand: true };
+        }
+      }
+      return { blocked: false };
+    }
+
+    function evaluateTableSightline(tableId) {
+      const origin = getSeatedCameraPos(tableId, state.seatPosition);
+      const primaryPerf = currentPerformers[0];
+      const targetX = state.perfMode === 'bride' ? 0.0 : primaryPerf.x;
+      const targetZ = primaryPerf.z;
+      const perfH = primaryPerf.h;
+
+      const ptTop = new THREE.Vector3(targetX, VENUE.stageHeight + perfH, targetZ);
+      const ptFace = new THREE.Vector3(targetX, VENUE.stageHeight + perfH - 0.14, targetZ);
+      const ptChest = new THREE.Vector3(targetX, VENUE.stageHeight + perfH - 0.40, targetZ);
+
+      const resTop = isRayBlockedByCrowd(origin, ptTop);
+      const resFace = isRayBlockedByCrowd(origin, ptFace);
+      const resChest = isRayBlockedByCrowd(origin, ptChest);
+
+      let level = 'poor';
+      if (!resChest.blocked && !resFace.blocked) level = 'good';
+      else if (!resFace.blocked) level = 'partial';
+
+      return { origin, ptTop, ptFace, ptChest, resTop, resFace, resChest, level };
+    }
+
+    // =========================================================================
+    // 9. REBUILD DYNAMIC SCENE
+    // =========================================================================
+    function clearGroup(grp) {
+      while (grp.children.length > 0) grp.remove(grp.children[0]);
+    }
+
+    function rebuildScene() {
+      clearGroup(tablesGroup);
+      clearGroup(guestsGroup);
+      clearGroup(performersGroup);
+      clearGroup(sightlineGroup);
+
+      for (let i = labelGroup.children.length - 1; i >= 0; i--) {
+        if (labelGroup.children[i].userData && labelGroup.children[i].userData.isDynamicLabel) {
+          labelGroup.remove(labelGroup.children[i]);
+        }
+      }
+
+      currentTables = getShiftedTables();
+      updateClearanceUI(currentTables);
+
+      // 1) Performers on Stage
+      currentPerformers = [];
+      if (state.perfMode === 'bride') {
+        currentPerformers.push(
+          { name: '新婦(なほ) 150cm', x: -1.5, z: -1.35, h: 1.50, role: 'bride', ring: 0xe8a0b0, isPrimary: true },
+          { name: 'Vo2 150cm', x: -0.5, z: -1.35, h: 1.50, role: 'guest', body: 0x8b5e68, ring: null, isPrimary: false },
+          { name: 'Vo3 150cm', x:  0.5, z: -1.35, h: 1.50, role: 'guest', body: 0x8b5e68, ring: null, isPrimary: false },
+          { name: 'Vo4 150cm', x:  1.5, z: -1.35, h: 1.50, role: 'guest', body: 0x8b5e68, ring: null, isPrimary: false }
+        );
+      } else if (state.perfMode === 'groom') {
+        currentPerformers.push(
+          { name: '新郎 170cm', x: -0.5, z: -1.35, h: 1.70, role: 'groom', ring: 0x93c5fd, isPrimary: true },
+          { name: 'Vo(170cm)', x:  0.5, z: -1.35, h: 1.70, role: 'guest', body: 0x475569, ring: null, isPrimary: false },
+          { name: 'Vo(170cm)', x: -1.5, z: -1.35, h: 1.70, role: 'guest', body: 0x475569, ring: null, isPrimary: false },
+          { name: 'Vo(170cm)', x:  1.5, z: -1.35, h: 1.70, role: 'guest', body: 0x475569, ring: null, isPrimary: false }
+        );
+      } else {
+        currentPerformers.push(
+          { name: '新婦 150cm', x: -0.65, z: -1.35, h: 1.50, role: 'bride', ring: 0xe8a0b0, isPrimary: true },
+          { name: '新郎 170cm', x:  0.65, z: -1.35, h: 1.70, role: 'groom', ring: 0x93c5fd, isPrimary: false },
+          { name: 'Vo(150cm)', x: -1.70, z: -1.35, h: 1.50, role: 'guest', body: 0x6b5b6e, ring: null, isPrimary: false },
+          { name: 'Vo(150cm)', x:  1.70, z: -1.35, h: 1.50, role: 'guest', body: 0x6b5b6e, ring: null, isPrimary: false }
+        );
+      }
+
+      // Band members
+      [
+        { x:  0.0, z: -5.2, h: 1.55, seated: true },
+        { x: -2.8, z: -3.5, h: 1.70, seated: false },
+        { x:  2.6, z: -3.5, h: 1.70, seated: false },
+        { x:  4.0, z: -2.9, h: 1.65, seated: false },
+      ].forEach((b) => {
+        const m = createHumanMesh({ totalHeight: b.h, isSeated: b.seated, role: 'band', bodyColor: 0x3b3f4a });
+        m.position.set(b.x, VENUE.stageHeight, b.z);
+        performersGroup.add(m);
+      });
+
+      const micMat = new THREE.MeshStandardMaterial({ color: 0x9ca3af, metalness: 0.75, roughness: 0.25 });
+      currentPerformers.forEach((p) => {
+        const mesh = createHumanMesh({
+          totalHeight: p.h,
+          isSeated: false,
+          role: p.role,
+          bodyColor: p.body || 0x8b5e68,
+          glowRingColor: p.ring,
+        });
+        mesh.position.set(p.x, VENUE.stageHeight, p.z);
+        performersGroup.add(mesh);
+
+        const micH = p.h - 0.22;
+        const mic = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, micH, 8), micMat);
+        mic.position.set(p.x, VENUE.stageHeight + micH / 2, p.z + 0.28);
+        performersGroup.add(mic);
+
+        if (p.isPrimary || state.perfMode === 'both') {
+          const isBride = p.h <= 1.55;
+          const spr = makeTextSprite(
+            p.name,
+            'rgba(24,26,31,0.90)',
+            isBride ? '#f9d5df' : '#dbeafe',
+            0.78,
+            isBride ? 'rgba(232,160,176,0.8)' : 'rgba(147,197,253,0.8)'
+          );
+          spr.position.set(p.x, VENUE.stageHeight + p.h + 0.35, p.z);
+          spr.userData.isDynamicLabel = true;
+          labelGroup.add(spr);
+        }
+      });
+
+      // 2) Assign Standing vs Seated Guests
+      const orderedGuestIndices = [];
+      if (state.crowdSource === 'front') {
+        const sorted = [...GUESTS].sort((a, b) => a.row - b.row || a.seatIndex - b.seatIndex);
+        sorted.forEach(g => orderedGuestIndices.push(g.id));
+      } else {
+        for (let s = 0; s < 8; s++) {
+          BASE_TABLES.forEach((t) => {
+            const g = GUESTS.find(item => item.tableId === t.id && item.seatIndex === s);
+            if (g) orderedGuestIndices.push(g.id);
+          });
+        }
+      }
+
+      const standingSet = new Set(orderedGuestIndices.slice(0, state.crowdCount));
+      const standingSlots = generateStandingSlots(currentTables);
+      let slotPtr = 0;
+      const baseGuestH = state.guestHeightCm / 100;
+      const handsUpThreshold = state.handsUpPct / 100;
+
+      const chOffM = getChairOffsetM();
+      GUESTS.forEach((g) => {
+        const h = g.isChild ? 0.90 : (baseGuestH + (state.heightVariance ? g.heightVariance : 0));
+        g.currentHeight = h;
+
+        if (!g.isChild && standingSet.has(g.id) && slotPtr < standingSlots.length) {
+          g.isStanding = true;
+          g.isHandsUp = g.handsUpRand < handsUpThreshold;
+          const slot = standingSlots[slotPtr++];
+          g.posX = slot.x;
+          g.posZ = slot.z;
+          const mesh = createHumanMesh({
+            totalHeight: h,
+            isSeated: false,
+            role: 'guest',
+            bodyColor: g.shirtColor,
+            headColor: 0xf0d5be,
+            isHandsUp: g.isHandsUp,
+            hasPhone: g.hasPhone,
+            standingFloorRing: true,
+          });
+          mesh.position.set(g.posX, 0, g.posZ);
+          mesh.rotation.y = Math.atan2(-g.posX, -1.35 - g.posZ);
+          guestsGroup.add(mesh);
+        } else {
+          g.isStanding = false;
+          g.isHandsUp = false;
+          const tbl = currentTables.find(t => t.id === g.tableId);
+          const r = tbl.dia / 2 + Math.max(0.18, chOffM - 0.20);
+          g.posX = tbl.x + Math.sin(g.angle) * r;
+          g.posZ = tbl.z + Math.cos(g.angle) * r;
+          const mesh = createHumanMesh({
+            totalHeight: h,
+            isSeated: true,
+            role: 'guest',
+            bodyColor: g.shirtColor,
+            headColor: 0xebd0b9,
+          });
+          mesh.position.set(g.posX, 0, g.posZ);
+          mesh.rotation.y = g.angle + Math.PI;
+          guestsGroup.add(mesh);
+        }
+      });
+
+      // 3) Evaluate All-14-Tables Sightline Heatmap
+      tableVerdicts = {};
+      let goodCnt = 0, partialCnt = 0, poorCnt = 0;
+      currentTables.forEach((t) => {
+        const v = evaluateTableSightline(t.id);
+        tableVerdicts[t.id] = v;
+        if (v.level === 'good') goodCnt++;
+        else if (v.level === 'partial') partialCnt++;
+        else poorCnt++;
+      });
+
+      document.getElementById('hm-good-cnt').textContent = goodCnt;
+      document.getElementById('hm-partial-cnt').textContent = partialCnt;
+      document.getElementById('hm-poor-cnt').textContent = poorCnt;
+      document.getElementById('hud-heatmap-ratio').textContent = `良好 ${goodCnt} / 14卓`;
+
+      // 4) Render Tables (Elegant Ivory & Warm Linen Tablecloths)
+      const tableTopMat = new THREE.MeshStandardMaterial({ color: 0xfaf8f5, roughness: 0.45 });
+      const clothLarge = new THREE.MeshStandardMaterial({ color: 0xebe5da, roughness: 0.78 });
+      const clothSmall = new THREE.MeshStandardMaterial({ color: 0xdfd6c7, roughness: 0.78 });
+      const chairMat = new THREE.MeshStandardMaterial({ color: 0x383432, roughness: 0.82 });
+      const vaseMat = new THREE.MeshStandardMaterial({ color: 0xd4b483, metalness: 0.55, roughness: 0.35 });
+      const flowerWhite = new THREE.MeshStandardMaterial({ color: 0xfff8f5, roughness: 0.65 });
+      const flowerPink = new THREE.MeshStandardMaterial({ color: 0xecc4cc, roughness: 0.65 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d6b53, roughness: 0.8 });
+
+      // Calm muted architectural status colors
+      const hmColors = { good: 0x34d399, partial: 0xfbbf24, poor: 0xf87171 };
+      const hmBorders = {
+        good: 'rgba(52,211,153,0.75)',
+        partial: 'rgba(251,191,36,0.75)',
+        poor: 'rgba(248,113,113,0.80)',
+      };
+
+      currentTables.forEach((t) => {
+        const r = t.dia / 2;
+        const verdict = tableVerdicts[t.id];
+
+        const base = new THREE.Mesh(
+          new THREE.CylinderGeometry(r, r * 0.98, 0.72, 24),
+          t.dia >= 1.48 ? clothLarge : clothSmall
+        );
+        base.position.set(t.x, 0.36, t.z);
+        base.castShadow = true;
+        base.receiveShadow = true;
+        tablesGroup.add(base);
+
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.01, r + 0.01, 0.03, 24), tableTopMat);
+        top.position.set(t.x, 0.735, t.z);
+        top.receiveShadow = true;
+        tablesGroup.add(top);
+
+        // Low Wedding Floral Centerpiece
+        const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 12), vaseMat);
+        vase.position.set(t.x, 0.82, t.z);
+        tablesGroup.add(vase);
+        const foliage = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), leafMat);
+        foliage.scale.set(1.2, 0.55, 1.2);
+        foliage.position.set(t.x, 0.90, t.z);
+        tablesGroup.add(foliage);
+        const fl1 = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), flowerWhite);
+        fl1.position.set(t.x - 0.05, 0.95, t.z + 0.03);
+        tablesGroup.add(fl1);
+        const fl2 = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), flowerPink);
+        fl2.position.set(t.x + 0.06, 0.94, t.z - 0.03);
+        tablesGroup.add(fl2);
+
+        // Subtle Heatmap Floor Ring (muted opacity so it never glares)
+        if (state.showHeatmap) {
+          const hmRing = new THREE.Mesh(
+            new THREE.RingGeometry(r + 0.14, r + 0.34, 32),
+            new THREE.MeshBasicMaterial({
+              color: hmColors[verdict.level],
+              transparent: true,
+              opacity: t.id === state.selectedTable ? 0.65 : 0.30,
+              side: THREE.DoubleSide,
+            })
+          );
+          hmRing.rotation.x = -Math.PI / 2;
+          hmRing.position.set(t.x, 0.015, t.z);
+          tablesGroup.add(hmRing);
+        }
+
+        // Selected Table Ring (Champagne Gold)
+        if (t.id === state.selectedTable) {
+          const selRing = new THREE.Mesh(
+            new THREE.RingGeometry(r + 0.42, r + 0.52, 32),
+            new THREE.MeshBasicMaterial({ color: 0xe2c799, side: THREE.DoubleSide })
+          );
+          selRing.rotation.x = -Math.PI / 2;
+          selRing.position.set(t.x, 0.025, t.z);
+          tablesGroup.add(selRing);
+        }
+
+        // Clean Table Label (charcoal pill with colored border)
+        const lblBg = t.id === state.selectedTable ? 'rgba(226,199,153,0.95)' : 'rgba(24,26,31,0.82)';
+        const lblTxt = t.id === state.selectedTable ? '#181a1f' : '#f5f5f4';
+        const lblBorder = state.showHeatmap ? hmBorders[verdict.level] : 'rgba(255,255,255,0.22)';
+        const seatTxt = t.childSeats ? `${t.id}卓 (8名/子2)` : `${t.id}卓 (${t.seats}名)`;
+        const lbl = makeTextSprite(seatTxt, lblBg, lblTxt, 0.66, lblBorder);
+        lbl.position.set(t.x, 1.55, t.z);
+        lbl.userData.isDynamicLabel = true;
+        labelGroup.add(lbl);
+
+        // Official 500x500mm Chairs with visible backrests (clearly showing 6-seat side-wall orientation!)
+        const chairDist = r + chOffM - 0.25; // chair depth is 0.50m, so outer back edge sits exactly at r + chOffM
+        const backMat = new THREE.MeshStandardMaterial({ color: 0x4b4542, roughness: 0.78 });
+        for (let s = 0; s < t.seats; s++) {
+          const isChildChair = t.id === 'L' && s >= 6;
+          let angle;
+          if (t.seats === 6) angle = (s / 6) * Math.PI * 2 + Math.PI / 6;
+          else if (t.seats === 7) angle = (s / 7) * Math.PI * 2;
+          else angle = (s / t.seats) * Math.PI * 2 + Math.PI / t.seats;
+
+          const cw = isChildChair ? 0.38 : 0.50;
+          const cd = isChildChair ? 0.38 : 0.50;
+          const cx = t.x + Math.sin(angle) * chairDist;
+          const cz = t.z + Math.cos(angle) * chairDist;
+
+          const chGrp = new THREE.Group();
+          chGrp.position.set(cx, 0, cz);
+          chGrp.rotation.y = angle;
+
+          // Seat cushion (500x500mm)
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.06, cd), chairMat);
+          seat.position.set(0, 0.43, 0);
+          seat.castShadow = true;
+          chGrp.add(seat);
+
+          // Base/legs block
+          const baseLegs = new THREE.Mesh(new THREE.BoxGeometry(cw * 0.86, 0.40, cd * 0.86), chairMat);
+          baseLegs.position.set(0, 0.20, 0);
+          chGrp.add(baseLegs);
+
+          // Backrest on outer edge (+Z in local rotated space = away from table center)
+          const backrest = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.40, 0.055), backMat);
+          backrest.position.set(0, 0.65, cd / 2 - 0.028);
+          backrest.castShadow = true;
+          chGrp.add(backrest);
+
+          tablesGroup.add(chGrp);
+        }
+      });
+
+      // 5) Draw Sightlines & Update HUD
+      renderSelectedSightlineAndHUD();
+      renderTableButtons();
+
+      document.getElementById('hud-standing-count').textContent = `${state.crowdCount}名`;
+      document.getElementById('hud-seated-count').textContent = `${94 - state.crowdCount}名`;
+      labelGroup.visible = state.showLabels;
+      sightlineGroup.visible = state.showSightlines;
+      lightingGroup.visible = state.showStageLighting;
+    }
+
+    function renderSelectedSightlineAndHUD() {
+      const v = tableVerdicts[state.selectedTable];
+      if (!v) return;
+
+      function addRayLine(endPt, res) {
+        const mat = new THREE.LineBasicMaterial({ color: res.blocked ? 0xf87171 : 0x34d399 });
+        const geo = new THREE.BufferGeometry().setFromPoints([v.origin, res.blocked ? res.hitPoint : endPt]);
+        sightlineGroup.add(new THREE.Line(geo, mat));
+
+        if (res.blocked) {
+          const faintMat = new THREE.LineBasicMaterial({ color: 0xf87171, transparent: true, opacity: 0.28 });
+          const faintGeo = new THREE.BufferGeometry().setFromPoints([res.hitPoint, endPt]);
+          sightlineGroup.add(new THREE.Line(faintGeo, faintMat));
+
+          const dot = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 10), new THREE.MeshBasicMaterial({ color: 0xf87171 }));
+          dot.position.copy(res.hitPoint);
+          sightlineGroup.add(dot);
+        }
+      }
+
+      addRayLine(v.ptFace, v.resFace);
+      addRayLine(v.ptChest, v.resChest);
+
+      const eyeDot = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0xe2c799 }));
+      eyeDot.position.copy(v.origin);
+      sightlineGroup.add(eyeDot);
+
+      const seatLbl = document.getElementById('hud-seat-label');
+      const targetBadge = document.getElementById('hud-target-badge');
+      const box = document.getElementById('hud-verdict-box');
+      const dot = document.getElementById('hud-verdict-dot');
+      const title = document.getElementById('hud-verdict-title');
+      const desc = document.getElementById('hud-verdict-desc');
+
+      const posName = SEAT_POS_LABELS[state.seatPosition];
+      seatLbl.textContent = `${state.selectedTable}卓(${posName}) 着席目線`;
+
+      if (state.perfMode === 'bride') {
+        targetBadge.textContent = '新婦基準 150cm';
+        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-400/15 text-rose-200 border border-rose-300/30';
+      } else if (state.perfMode === 'groom') {
+        targetBadge.textContent = '新郎基準 170cm';
+        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-400/15 text-sky-200 border border-sky-300/30';
+      } else {
+        targetBadge.textContent = '新婦150・新郎170同時';
+        targetBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-300/15 text-amber-200 border border-amber-300/30';
+      }
+
+      const targetLabel = state.perfMode === 'groom' ? '新郎(170cm)' : '新婦(150cm)';
+      const handNote = (v.resFace.byHand || v.resChest.byHand) ? '（上げた手・スマホの影響あり）' : '';
+
+      if (v.level === 'good') {
+        box.className = 'rounded-lg px-2.5 py-2 bg-emerald-500/10 border border-emerald-400/25 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        title.className = 'text-xs font-bold text-emerald-300';
+        title.textContent = '視界良好（胸〜顔までクリア）';
+        desc.textContent = `${state.selectedTable}卓(${posName})に座ったままでも、${targetLabel}の上半身がしっかり見えます。`;
+      } else if (v.level === 'partial') {
+        box.className = 'rounded-lg px-2.5 py-2 bg-amber-500/10 border border-amber-400/25 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-300 shrink-0';
+        title.className = 'text-xs font-bold text-amber-200';
+        title.textContent = 'やや遮蔽（顔・頭は見える）';
+        desc.textContent = `前の立見ゲストで胸より下は隠れますが、${targetLabel}の顔は見えます${handNote}。`;
+      } else if (!v.resTop.blocked) {
+        box.className = 'rounded-lg px-2.5 py-2 bg-orange-500/10 border border-orange-400/25 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-orange-300 shrink-0';
+        title.className = 'text-xs font-bold text-orange-200';
+        title.textContent = 'ギリギリ（頭頂のみ少し見える）';
+        desc.textContent = `前の立見ゲストにほぼ遮られ、${targetLabel}の顔が隠れやすい状態です${handNote}。`;
+      } else {
+        box.className = 'rounded-lg px-2.5 py-2 bg-rose-500/12 border border-rose-400/30 mb-2';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shrink-0';
+        title.className = 'text-xs font-bold text-rose-300';
+        title.textContent = '視界不良（前の立見で顔が隠れる）';
+        desc.textContent = `${state.selectedTable}卓(${posName})から座ったままだと、${targetLabel}が完全に隠れます${handNote}。`;
+      }
+    }
+
+    // =========================================================================
+    // 10. CAMERA CONTROLLER & PiP SYNC
+    // =========================================================================
+    const camCtrl = {
+      target: new THREE.Vector3(0, 1.2, 4.5),
+      theta: 0.45,
+      phi: 0.92,
+      radius: 19.5,
+      fpYaw: 0,
+      fpPitch: 0.04,
+      isDragging: false,
+      isPanning: false,
+      lastX: 0,
+      lastY: 0,
+    };
+
+    function applyCameraMode(mode) {
+      state.cameraMode = mode;
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        const active = btn.dataset.cam === mode;
+        btn.className = 'cam-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ' +
+          (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 hover:bg-stone-800');
+      });
+
+      const hint = document.getElementById('hud-drag-hint');
+      const posName = SEAT_POS_LABELS[state.seatPosition];
+
+      if (mode === 'orbit') {
+        camera.fov = 48;
+        camCtrl.target.set(0, 1.0, 4.2);
+        camCtrl.theta = 0.48;
+        camCtrl.phi = 0.92;
+        camCtrl.radius = 19.0;
+        hint.textContent = 'ドラッグ: 回転 / ホイール: ズーム / 右ドラッグ: 移動';
+      } else if (mode === 'side') {
+        camera.fov = 26;
+        camCtrl.target.set(0, 1.35, 3.2);
+        camCtrl.theta = Math.PI / 2;
+        camCtrl.phi = Math.PI / 2 - 0.02;
+        camCtrl.radius = 23.0;
+        hint.textContent = '真横からの高さ・視線比較（ドラッグで角度調整可）';
+      } else if (mode === 'seated') {
+        camera.fov = 56;
+        camCtrl.fpYaw = 0;
+        camCtrl.fpPitch = 0.05;
+        hint.textContent = `${state.selectedTable}卓(${posName}) 着席目線 — ドラッグで首振り`;
+      } else if (mode === 'standing') {
+        camera.fov = 56;
+        camCtrl.fpYaw = 0;
+        camCtrl.fpPitch = 0.08;
+        hint.textContent = `ステージ前 立ち見目線 (高${state.guestHeightCm - 12}cm) — ドラッグで首振り`;
+      } else if (mode === 'skip') {
+        camera.fov = 48;
+        camCtrl.fpYaw = 0;
+        camCtrl.fpPitch = -0.02;
+        hint.textContent = '後方スキップエリア(+60cm段差上)の立ち見目線';
+      } else if (mode === 'stage') {
+        camera.fov = 60;
+        camCtrl.fpYaw = Math.PI;
+        camCtrl.fpPitch = -0.08;
+        const pH = state.perfMode === 'groom' ? 170 : 150;
+        hint.textContent = `ステージ上の演者目線 (H=760mm + ${pH}cm) — 客席側`;
+      }
+      camera.updateProjectionMatrix();
+      updateCameraTransform();
+    }
+
+    function updateCameraTransform() {
+      if (state.cameraMode === 'orbit' || state.cameraMode === 'side') {
+        const sinPhi = Math.sin(camCtrl.phi);
+        const x = camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta);
+        const y = camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi);
+        const z = camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta);
+        camera.position.set(x, Math.max(0.4, y), z);
+        camera.lookAt(camCtrl.target);
+      } else {
+        let pos, baseLook;
+        if (state.cameraMode === 'seated') {
+          pos = getSeatedCameraPos(state.selectedTable, state.seatPosition);
+          baseLook = new THREE.Vector3(0, VENUE.stageHeight + (state.perfMode === 'groom' ? 1.55 : 1.38), -1.35);
+        } else if (state.cameraMode === 'standing') {
+          pos = new THREE.Vector3(0, (state.guestHeightCm - 12) / 100, 1.35);
+          baseLook = new THREE.Vector3(0, VENUE.stageHeight + (state.perfMode === 'groom' ? 1.55 : 1.38), -1.35);
+        } else if (state.cameraMode === 'skip') {
+          pos = new THREE.Vector3(0, VENUE.skipHeight + (state.guestHeightCm - 12) / 100, 15.6);
+          baseLook = new THREE.Vector3(0, VENUE.stageHeight + 1.4, -1.35);
+        } else {
+          const pH = state.perfMode === 'groom' ? 1.70 : 1.50;
+          pos = new THREE.Vector3(0, VENUE.stageHeight + pH - 0.12, -1.15);
+          baseLook = new THREE.Vector3(0, 1.25, 6.0);
+        }
+
+        camera.position.copy(pos);
+        const dir = new THREE.Vector3().subVectors(baseLook, pos).normalize();
+        const baseYaw = Math.atan2(dir.x, dir.z);
+        const basePitch = Math.asin(Math.max(-0.9, Math.min(0.9, dir.y)));
+        const yaw = baseYaw + (state.cameraMode === 'stage' ? (camCtrl.fpYaw - Math.PI) : camCtrl.fpYaw);
+        const pitch = Math.max(-0.7, Math.min(0.7, basePitch + camCtrl.fpPitch));
+
+        camera.lookAt(
+          pos.x + Math.sin(yaw) * Math.cos(pitch) * 10,
+          pos.y + Math.sin(pitch) * 10,
+          pos.z + Math.cos(yaw) * Math.cos(pitch) * 10
+        );
+      }
+      updatePipCamera();
+    }
+
+    function updatePipCamera() {
+      const pipTitle = document.getElementById('pip-title');
+      const posName = SEAT_POS_LABELS[state.seatPosition];
+      if (state.cameraMode === 'seated') {
+        pipCamera.fov = 46;
+        pipCamera.position.set(0, 21.5, 5.5);
+        pipCamera.lookAt(0, 0, 5.4);
+        pipTitle.textContent = 'ワイプ: 全体ミニマップ (俯瞰)';
+      } else {
+        pipCamera.fov = 54;
+        const pos = getSeatedCameraPos(state.selectedTable, state.seatPosition);
+        pipCamera.position.copy(pos);
+        pipCamera.lookAt(0, VENUE.stageHeight + (state.perfMode === 'groom' ? 1.55 : 1.38), -1.35);
+        pipTitle.textContent = `ワイプ: ${state.selectedTable}卓(${posName}) 着席目線`;
+      }
+      pipCamera.updateProjectionMatrix();
+    }
+
+    // Pointer Events
+    const domEl = renderer.domElement;
+    domEl.addEventListener('pointerdown', (e) => {
+      camCtrl.isDragging = true;
+      camCtrl.isPanning = e.button === 2 || e.shiftKey;
+      camCtrl.lastX = e.clientX;
+      camCtrl.lastY = e.clientY;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!camCtrl.isDragging) return;
+      const dx = e.clientX - camCtrl.lastX;
+      const dy = e.clientY - camCtrl.lastY;
+      camCtrl.lastX = e.clientX;
+      camCtrl.lastY = e.clientY;
+
+      if (state.cameraMode === 'orbit' || state.cameraMode === 'side') {
+        if (camCtrl.isPanning) {
+          const panSpeed = camCtrl.radius * 0.0012;
+          const right = new THREE.Vector3(Math.cos(camCtrl.theta), 0, -Math.sin(camCtrl.theta));
+          const forward = new THREE.Vector3(-Math.sin(camCtrl.theta), 0, -Math.cos(camCtrl.theta));
+          camCtrl.target.addScaledVector(right, -dx * panSpeed);
+          camCtrl.target.addScaledVector(forward, dy * panSpeed);
+        } else {
+          camCtrl.theta -= dx * 0.006;
+          camCtrl.phi = Math.max(0.12, Math.min(Math.PI / 2 - 0.02, camCtrl.phi - dy * 0.006));
+        }
+      } else {
+        camCtrl.fpYaw -= dx * 0.004;
+        camCtrl.fpPitch = Math.max(-0.5, Math.min(0.5, camCtrl.fpPitch - dy * 0.004));
+      }
+      updateCameraTransform();
+    });
+    window.addEventListener('pointerup', () => {
+      camCtrl.isDragging = false;
+      camCtrl.isPanning = false;
+    });
+    domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+    domEl.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (state.cameraMode === 'orbit' || state.cameraMode === 'side') {
+        camCtrl.radius = Math.max(4.5, Math.min(36, camCtrl.radius + e.deltaY * 0.015));
+        updateCameraTransform();
+      } else {
+        camera.fov = Math.max(28, Math.min(75, camera.fov + e.deltaY * 0.03));
+        camera.updateProjectionMatrix();
+      }
+    }, { passive: false });
+
+    // =========================================================================
+    // 11. UI BINDINGS
+    // =========================================================================
+    function renderTableButtons() {
+      const grid = document.getElementById('table-grid');
+      grid.innerHTML = '';
+      const dotColors = { good: 'bg-emerald-400', partial: 'bg-amber-300', poor: 'bg-rose-400' };
+
+      BASE_TABLES.forEach((t) => {
+        const btn = document.createElement('button');
+        const active = t.id === state.selectedTable;
+        const verdict = tableVerdicts[t.id];
+        const dotCls = verdict ? dotColors[verdict.level] : 'bg-stone-500';
+
+        btn.className = 'py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors border flex items-center justify-center gap-1 ' +
+          (active
+            ? 'bg-amber-200 text-stone-900 border-amber-200'
+            : 'bg-stone-900/80 text-stone-300 border-white/10 hover:bg-stone-800');
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full ${dotCls} shrink-0"></span><span>${t.id}卓</span>`;
+        btn.addEventListener('click', () => {
+          state.selectedTable = t.id;
+          rebuildScene();
+          updateCameraTransform();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    function syncControlPanelVisibility() {
+      const panel = document.getElementById('control-panel');
+      panel.style.transform = state.panelOpen ? 'translateX(0)' : 'translateX(calc(100% + 24px))';
+    }
+
+    function syncPipVisibility() {
+      const frame = document.getElementById('pip-frame');
+      const btn = document.getElementById('toggle-pip-btn');
+      frame.style.display = state.showPip ? 'block' : 'none';
+      btn.className = 'glass-panel rounded-xl px-2.5 py-2 text-xs font-semibold hover:bg-stone-800 transition-colors flex items-center gap-1.5 shadow-lg ' +
+        (state.showPip ? 'text-amber-200 border-amber-200/40' : 'text-stone-400');
+    }
+
+    function syncCompareButtons() {
+      const btnA = document.getElementById('cmp-a-btn');
+      const btnB = document.getElementById('cmp-b-btn');
+      btnB.textContent = `B: 案 +${state.savedPlanBShiftMm}mm`;
+      const isA = state.frontShiftMm === 0;
+      btnA.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ' +
+        (isA ? 'bg-stone-200 text-stone-900' : 'text-stone-300 hover:bg-stone-800');
+      btnB.className = 'px-2 py-1 rounded-lg text-[11px] font-semibold transition-colors ' +
+        (!isA ? 'bg-amber-200 text-stone-900' : 'text-stone-300 hover:bg-stone-800');
+    }
+
+    function syncOverlayPositions() {
+      const hdr = document.getElementById('top-header');
+      const pip = document.getElementById('pip-frame');
+      const panel = document.getElementById('control-panel');
+      if (!hdr) return;
+      const topOffset = Math.ceil(hdr.getBoundingClientRect().bottom + 10);
+      if (pip) pip.style.top = `${topOffset}px`;
+      if (panel) panel.style.top = `${topOffset}px`;
+    }
+
+    document.getElementById('toggle-panel-btn').addEventListener('click', () => {
+      state.panelOpen = !state.panelOpen;
+      syncControlPanelVisibility();
+    });
+
+    document.getElementById('toggle-pip-btn').addEventListener('click', () => {
+      state.showPip = !state.showPip;
+      syncPipVisibility();
+    });
+
+    document.getElementById('pip-swap-btn').addEventListener('click', () => {
+      applyCameraMode(state.cameraMode === 'seated' ? 'orbit' : 'seated');
+    });
+
+    const shiftSlider = document.getElementById('shift-slider');
+    const shiftVal = document.getElementById('shift-val');
+    function setFrontShift(mm) {
+      state.frontShiftMm = mm;
+      if (mm > 0) state.savedPlanBShiftMm = mm;
+      shiftSlider.value = mm;
+      shiftVal.textContent = `+${mm.toLocaleString()} mm`;
+      syncCompareButtons();
+      rebuildScene();
+      updateCameraTransform();
+    }
+    document.getElementById('cmp-a-btn').addEventListener('click', () => setFrontShift(0));
+    document.getElementById('cmp-b-btn').addEventListener('click', () => setFrontShift(state.savedPlanBShiftMm));
+    shiftSlider.addEventListener('input', (e) => setFrontShift(parseInt(e.target.value, 10)));
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => applyCameraMode(btn.dataset.cam));
+    });
+
+    document.querySelectorAll('.perf-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.perfMode = btn.dataset.perf;
+        document.querySelectorAll('.perf-btn').forEach((b) => {
+          const isAct = b.dataset.perf === state.perfMode;
+          let activeCls = 'bg-rose-300 text-stone-900';
+          if (b.dataset.perf === 'groom') activeCls = 'bg-sky-300 text-stone-900';
+          if (b.dataset.perf === 'both') activeCls = 'bg-amber-200 text-stone-900';
+          b.className = 'perf-btn py-1.5 px-1 rounded-lg text-[11px] font-semibold transition-colors ' +
+            (isAct ? activeCls : 'text-stone-300 hover:bg-stone-800');
+        });
+        const readout = document.getElementById('perf-height-readout');
+        if (state.perfMode === 'bride') {
+          readout.textContent = '頭頂 2,260mm';
+          readout.className = 'text-[11px] text-rose-200 font-mono';
+        } else if (state.perfMode === 'groom') {
+          readout.textContent = '頭頂 2,460mm';
+          readout.className = 'text-[11px] text-sky-200 font-mono';
+        } else {
+          readout.textContent = '2,260 / 2,460mm';
+          readout.className = 'text-[11px] text-amber-200 font-mono';
+        }
+        rebuildScene();
+        updateCameraTransform();
+      });
+    });
+
+    const crowdSlider = document.getElementById('crowd-slider');
+    const crowdVal = document.getElementById('crowd-val');
+    function updateCrowdUI(val) {
+      state.crowdCount = parseInt(val, 10);
+      crowdSlider.value = state.crowdCount;
+      const pct = Math.round((state.crowdCount / 94) * 100);
+      crowdVal.innerHTML = `${state.crowdCount}名 <span class="text-[10px] text-stone-400">(${pct}%)</span>`;
+      rebuildScene();
+    }
+    crowdSlider.addEventListener('input', (e) => updateCrowdUI(e.target.value));
+    document.querySelectorAll('.crowd-preset').forEach((btn) => {
+      btn.addEventListener('click', () => updateCrowdUI(btn.dataset.crowd));
+    });
+
+    // Density toggle
+    document.querySelectorAll('.density-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.crowdDensity = btn.dataset.density;
+        document.querySelectorAll('.density-btn').forEach((b) => {
+          const active = b.dataset.density === state.crowdDensity;
+          b.className = 'density-btn py-1.5 rounded-lg text-[11px] transition-colors ' +
+            (active ? 'bg-amber-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        document.getElementById('density-desc').textContent = DENSITY_SPECS[state.crowdDensity].desc;
+        rebuildScene();
+      });
+    });
+
+    const handsUpSlider = document.getElementById('handsup-slider');
+    const handsUpVal = document.getElementById('handsup-val');
+    function updateHandsUpUI(val) {
+      state.handsUpPct = parseInt(val, 10);
+      handsUpSlider.value = state.handsUpPct;
+      handsUpVal.textContent = `${state.handsUpPct}%`;
+      rebuildScene();
+    }
+    handsUpSlider.addEventListener('input', (e) => updateHandsUpUI(e.target.value));
+    document.querySelectorAll('.handsup-preset').forEach((btn) => {
+      btn.addEventListener('click', () => updateHandsUpUI(btn.dataset.handsup));
+    });
+
+    document.querySelectorAll('.source-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.crowdSource = btn.dataset.source;
+        document.querySelectorAll('.source-btn').forEach((b) => {
+          const active = b.dataset.source === state.crowdSource;
+          b.className = 'source-btn py-1.5 rounded-lg text-[11px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        rebuildScene();
+      });
+    });
+
+    document.querySelectorAll('.shape-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.crowdShape = btn.dataset.shape;
+        document.querySelectorAll('.shape-btn').forEach((b) => {
+          const active = b.dataset.shape === state.crowdShape;
+          b.className = 'shape-btn py-1.5 rounded-lg text-[11px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        rebuildScene();
+      });
+    });
+
+    document.querySelectorAll('.shiftmode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.shiftMode = btn.dataset.shiftmode;
+        document.querySelectorAll('.shiftmode-btn').forEach((b) => {
+          const active = b.dataset.shiftmode === state.shiftMode;
+          b.className = 'shiftmode-btn py-1 rounded-lg text-[11px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        rebuildScene();
+        updateCameraTransform();
+      });
+    });
+
+    document.querySelectorAll('.chairpull-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.chairPullMode = btn.dataset.chairpull;
+        document.querySelectorAll('.chairpull-btn').forEach((b) => {
+          const active = b.dataset.chairpull === state.chairPullMode;
+          b.className = 'chairpull-btn py-1 rounded-lg text-[10px] transition-colors ' +
+            (active ? 'bg-amber-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        document.getElementById('chair-pull-desc').textContent = CHAIR_PULL_SPECS[state.chairPullMode].desc;
+        rebuildScene();
+        updateCameraTransform();
+      });
+    });
+
+    const guestHeightSlider = document.getElementById('guest-height-slider');
+    const guestHeightVal = document.getElementById('guest-height-val');
+    guestHeightSlider.addEventListener('input', (e) => {
+      state.guestHeightCm = parseInt(e.target.value, 10);
+      guestHeightVal.textContent = `${state.guestHeightCm} cm`;
+      rebuildScene();
+      updateCameraTransform();
+    });
+    document.getElementById('height-variance-chk').addEventListener('change', (e) => {
+      state.heightVariance = e.target.checked;
+      rebuildScene();
+    });
+
+    document.querySelectorAll('.seatpos-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.seatPosition = btn.dataset.seatpos;
+        document.querySelectorAll('.seatpos-btn').forEach((b) => {
+          const active = b.dataset.seatpos === state.seatPosition;
+          b.className = 'seatpos-btn py-1 rounded-lg text-[10px] ' +
+            (active ? 'bg-stone-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        rebuildScene();
+        updateCameraTransform();
+      });
+    });
+
+    document.getElementById('heatmap-chk').addEventListener('change', (e) => {
+      state.showHeatmap = e.target.checked;
+      rebuildScene();
+    });
+    document.getElementById('lighting-chk').addEventListener('change', (e) => {
+      state.showStageLighting = e.target.checked;
+      lightingGroup.visible = state.showStageLighting;
+    });
+    document.getElementById('sightline-chk').addEventListener('change', (e) => {
+      state.showSightlines = e.target.checked;
+      sightlineGroup.visible = state.showSightlines;
+    });
+    document.getElementById('labels-chk').addEventListener('change', (e) => {
+      state.showLabels = e.target.checked;
+      labelGroup.visible = state.showLabels;
+    });
+
+    document.getElementById('reset-btn').addEventListener('click', () => {
+      state.perfMode = 'bride';
+      state.crowdCount = 47;
+      state.crowdDensity = 'relaxed';
+      state.handsUpPct = 0;
+      state.crowdSource = 'even';
+      state.crowdShape = 'center';
+      state.frontShiftMm = 0;
+      state.savedPlanBShiftMm = 600;
+      state.shiftMode = 'all';
+      state.guestHeightCm = 170;
+      state.heightVariance = true;
+      state.selectedTable = 'B';
+      state.seatPosition = 'back';
+      state.showHeatmap = true;
+      state.showStageLighting = true;
+      state.showSightlines = true;
+      state.showLabels = true;
+      state.showPip = true;
+
+      updateCrowdUI(47);
+      updateHandsUpUI(0);
+      setFrontShift(0);
+      guestHeightSlider.value = 170;
+      guestHeightVal.textContent = '170 cm';
+      document.getElementById('height-variance-chk').checked = true;
+      document.getElementById('heatmap-chk').checked = true;
+      document.getElementById('lighting-chk').checked = true;
+      document.getElementById('sightline-chk').checked = true;
+      document.getElementById('labels-chk').checked = true;
+      document.querySelector('[data-perf="bride"]').click();
+      document.querySelector('[data-density="relaxed"]').click();
+      document.querySelector('[data-source="even"]').click();
+      document.querySelector('[data-shape="center"]').click();
+      document.querySelector('[data-shiftmode="all"]').click();
+      document.querySelector('[data-chairpull="standard"]').click();
+      document.querySelector('[data-seatpos="back"]').click();
+      syncPipVisibility();
+      applyCameraMode('orbit');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      syncOverlayPositions();
+    });
+
+    // =========================================================================
+    // 12. RENDER LOOP (MAIN VIEWPORT + SCISSOR PiP VIEWPORT)
+    // =========================================================================
+    let clockTime = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      clockTime += 0.012;
+
+      if (state.showStageLighting) {
+        beamCones.forEach((cone, idx) => {
+          cone.material.opacity = 0.038 + Math.sin(clockTime + idx * 1.1) * 0.01;
+        });
+      }
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, w, h);
+      renderer.render(scene, camera);
+
+      if (state.showPip) {
+        const frame = document.getElementById('pip-frame');
+        const rect = frame.getBoundingClientRect();
+        if (rect.width > 20 && rect.height > 20) {
+          const left = Math.round(rect.left);
+          const bottom = Math.round(h - rect.bottom);
+          const pw = Math.round(rect.width);
+          const ph = Math.round(rect.height);
+
+          pipCamera.aspect = pw / ph;
+          pipCamera.updateProjectionMatrix();
+
+          const prevSightVis = sightlineGroup.visible;
+          const prevLabelVis = labelGroup.visible;
+          if (state.cameraMode !== 'seated') {
+            sightlineGroup.visible = false;
+            labelGroup.visible = false;
+          }
+
+          renderer.setScissorTest(true);
+          renderer.setScissor(left, bottom, pw, ph);
+          renderer.setViewport(left, bottom, pw, ph);
+          renderer.clearDepth();
+          renderer.render(scene, pipCamera);
+
+          sightlineGroup.visible = prevSightVis;
+          labelGroup.visible = prevLabelVis;
+          renderer.setScissorTest(false);
+        }
+      }
+    }
+
+    window.onload = () => {
+      if (window.lucide) lucide.createIcons();
+      buildVenue();
+      syncControlPanelVisibility();
+      syncPipVisibility();
+      syncOverlayPositions();
+      syncCompareButtons();
+      rebuildScene();
+      applyCameraMode('orbit');
+      animate();
+    };
+  </script>
+</body>
+</html>
