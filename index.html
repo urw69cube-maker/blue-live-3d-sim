@@ -96,7 +96,7 @@
       <div class="w-2.5 h-2.5 rounded-full bg-amber-200/90"></div>
       <div>
         <h1 class="text-xs sm:text-sm font-bold tracking-tight text-stone-100 leading-tight">BLUE LIVE 広島 3D目線シミュレーター</h1>
-        <p class="text-[10px] text-stone-400 leading-tight">実寸CAD再現 (14.48m × 15.0m / ステージH=760mm / 全14卓94名)</p>
+        <p class="text-[10px] text-stone-400 leading-tight">式場正式寸法 (卓Φ1500/1400・椅子500角・ステージH=760mm・全14卓94名)</p>
       </div>
     </div>
 
@@ -278,13 +278,13 @@
         </div>
       </div>
 
-      <!-- 5. Front Row Shift (Lowering Tables) -->
+      <!-- 5. Front Row Shift (Lowering Tables) & Chair Pull-Out -->
       <div class="pt-3 border-t border-white/10">
         <div class="flex items-center justify-between mb-1.5">
           <label for="shift-slider" class="font-semibold text-stone-200">最前列テーブルを後ろに下げる</label>
           <span id="shift-val" class="font-mono font-bold text-amber-200">+0 mm</span>
         </div>
-        <input id="shift-slider" type="range" min="0" max="1000" step="100" value="0" />
+        <input id="shift-slider" type="range" min="0" max="1500" step="100" value="0" />
         <div class="grid grid-cols-2 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10 mt-2">
           <button data-shiftmode="all" class="shiftmode-btn py-1 rounded-lg text-[11px] font-semibold bg-stone-200 text-stone-900">全列少しずつ詰める</button>
           <button data-shiftmode="row1" class="shiftmode-btn py-1 rounded-lg text-[11px] font-medium text-stone-300 hover:bg-stone-800">最前列(A-C)のみ</button>
@@ -302,6 +302,18 @@
           <div class="flex justify-between">
             <span class="text-stone-400">4列目〜段差境界:</span>
             <span id="clr-rear" class="font-mono font-semibold text-stone-200">650 mm</span>
+          </div>
+        </div>
+        <!-- Chair Pull-Out Depth (500x500mm official chairs) -->
+        <div class="mt-3">
+          <div class="flex items-center justify-between mb-1">
+            <label class="font-semibold text-stone-200">椅子の引き幅（500×500mm）</label>
+            <span id="chair-pull-desc" class="text-[10px] text-stone-400">天板端＋500mm</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1 bg-stone-900/80 p-1 rounded-xl border border-white/10">
+            <button data-chairpull="tucked" class="chairpull-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">収納 300mm</button>
+            <button data-chairpull="standard" class="chairpull-btn py-1 rounded-lg text-[10px] font-semibold bg-amber-200 text-stone-900">標準 500mm</button>
+            <button data-chairpull="relaxed" class="chairpull-btn py-1 rounded-lg text-[10px] font-medium text-stone-300 hover:bg-stone-800">ゆったり 600mm</button>
           </div>
         </div>
       </div>
@@ -374,25 +386,32 @@
       skipHeight: 0.60,        // 後方スキップエリア段差 +600mm
       skipDepth: 3.70,         // 後方フロア奥行 3,700mm (Z: 15.0 -> 18.7)
       ceilingHeight: 5.40,
-      chairOffset: 0.45,       // 着席時 椅子背面 +450mm
+      chairSize: 0.50,         // 式場正式 椅子 500×500mm
       seatedEyeHeight: 1.15,   // 着席時目線高さ 1,150mm
     };
 
+    const CHAIR_PULL_SPECS = {
+      tucked:   { offset: 0.30, desc: '天板端＋300mm (立見収納)' },
+      standard: { offset: 0.50, desc: '天板端＋500mm (標準着席)' },
+      relaxed:  { offset: 0.60, desc: '天板端＋600mm (ゆったり)' },
+    };
+
+    // Official venue table sizes: 7/8-seat = Φ1,500mm, 6-seat = Φ1,400mm (center coords kept from CAD)
     const BASE_TABLES = [
-      { id: 'A', row: 1, x: -3.55, z: 2.40, dia: 1.80, seats: 7 },
-      { id: 'B', row: 1, x:  0.00, z: 2.40, dia: 1.80, seats: 7 },
-      { id: 'C', row: 1, x:  3.55, z: 2.40, dia: 1.80, seats: 7 },
-      { id: 'D', row: 2, x: -5.24, z: 6.03, dia: 1.80, seats: 7 },
-      { id: 'E', row: 2, x: -1.78, z: 6.03, dia: 1.80, seats: 7 },
-      { id: 'F', row: 2, x:  1.78, z: 6.03, dia: 1.80, seats: 7 },
-      { id: 'G', row: 2, x:  5.24, z: 6.03, dia: 1.80, seats: 7 },
-      { id: 'H', row: 3, x: -4.73, z: 9.52, dia: 1.50, seats: 6 },
-      { id: 'I', row: 3, x: -1.61, z: 9.52, dia: 1.50, seats: 6 },
-      { id: 'J', row: 3, x:  1.61, z: 9.52, dia: 1.50, seats: 6 },
-      { id: 'K', row: 3, x:  4.73, z: 9.52, dia: 1.50, seats: 6 },
-      { id: 'L', row: 4, x: -4.28, z: 13.00, dia: 1.80, seats: 8 },
-      { id: 'M', row: 4, x:  0.00, z: 13.00, dia: 1.50, seats: 6 },
-      { id: 'N', row: 4, x:  4.28, z: 13.00, dia: 1.80, seats: 7 },
+      { id: 'A', row: 1, x: -3.55, z: 2.40, dia: 1.50, seats: 7 },
+      { id: 'B', row: 1, x:  0.00, z: 2.40, dia: 1.50, seats: 7 },
+      { id: 'C', row: 1, x:  3.55, z: 2.40, dia: 1.50, seats: 7 },
+      { id: 'D', row: 2, x: -5.24, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'E', row: 2, x: -1.78, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'F', row: 2, x:  1.78, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'G', row: 2, x:  5.24, z: 6.03, dia: 1.50, seats: 7 },
+      { id: 'H', row: 3, x: -4.73, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'I', row: 3, x: -1.61, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'J', row: 3, x:  1.61, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'K', row: 3, x:  4.73, z: 9.52, dia: 1.40, seats: 6 },
+      { id: 'L', row: 4, x: -4.28, z: 13.00, dia: 1.50, seats: 8, childSeats: 2 },
+      { id: 'M', row: 4, x:  0.00, z: 13.00, dia: 1.40, seats: 6 },
+      { id: 'N', row: 4, x:  4.28, z: 13.00, dia: 1.50, seats: 7 },
     ];
 
     const SEAT_POS_LABELS = {
@@ -423,16 +442,31 @@
       let idx = 0;
       // Tasteful formal wedding guest attire palette (charcoal, navy, taupe, dusty burgundy, sage, slate, espresso)
       const formalPalette = [0x2d3138, 0x243042, 0x6b625b, 0x5c3640, 0x3d4f48, 0x444852, 0x3a322d, 0x7a6f66];
+      function getSeatAngle(tbl, s) {
+        // 6-seat tables: 30, 90, 150, 210, 270, 330 deg -> backs directly to left/right side walls (90/270), zero backs directly to stage (180)!
+        if (tbl.seats === 6) {
+          return (s / 6) * Math.PI * 2 + Math.PI / 6;
+        }
+        // 7-seat tables: start at 0 deg (facing stage) so none has back directly to stage (180 deg)
+        if (tbl.seats === 7) {
+          return (s / 7) * Math.PI * 2;
+        }
+        // 8-seat L table (6 adults + 2 toddlers): offset by 22.5 deg so none has back directly to stage
+        return (s / tbl.seats) * Math.PI * 2 + Math.PI / tbl.seats;
+      }
+
       BASE_TABLES.forEach((tbl) => {
         for (let s = 0; s < tbl.seats; s++) {
-          const angle = (s / tbl.seats) * Math.PI * 2 + Math.PI / tbl.seats;
+          const angle = getSeatAngle(tbl, s);
           const variance = (rand() - 0.5) * 0.12; // ±6cm
+          const isChild = tbl.id === 'L' && s >= 6; // 3歳 & 1歳のお子様2名
           GUESTS.push({
             id: idx++,
             tableId: tbl.id,
             row: tbl.row,
             seatIndex: s,
             angle,
+            isChild,
             heightVariance: variance,
             handsUpRand: rand(),
             hasPhone: rand() < 0.38,
@@ -441,7 +475,7 @@
             isHandsUp: false,
             posX: 0,
             posZ: 0,
-            currentHeight: 1.70,
+            currentHeight: isChild ? 0.90 : 1.70,
           });
         }
       });
@@ -460,6 +494,7 @@
       frontShiftMm: 0,          // 0..1000
       savedPlanBShiftMm: 600,
       shiftMode: 'all',         // 'all' | 'row1'
+      chairPullMode: 'standard', // 'tucked' | 'standard' | 'relaxed'
       guestHeightCm: 170,       // 155..180
       heightVariance: true,
       selectedTable: 'B',       // 'A'..'N'
@@ -1040,13 +1075,18 @@
       });
     }
 
+    function getChairOffsetM() {
+      return (CHAIR_PULL_SPECS[state.chairPullMode] || CHAIR_PULL_SPECS.standard).offset;
+    }
+
     function updateClearanceUI(tables) {
+      const chOff = getChairOffsetM();
       const r1 = tables.find(t => t.id === 'B');
       const r2 = tables.find(t => t.id === 'E');
       const r4 = tables.find(t => t.id === 'L');
-      const frontGapMm = Math.round((r1.z - r1.dia / 2 - VENUE.chairOffset) * 1000);
-      const row12GapMm = Math.round((r2.z - r2.dia / 2 - VENUE.chairOffset - (r1.z + r1.dia / 2 + VENUE.chairOffset)) * 1000);
-      const rearGapMm = Math.round((VENUE.floorDepth - (r4.z + r4.dia / 2 + VENUE.chairOffset)) * 1000);
+      const frontGapMm = Math.round((r1.z - r1.dia / 2 - chOff) * 1000);
+      const row12GapMm = Math.round((r2.z - r2.dia / 2 - chOff - (r1.z + r1.dia / 2 + chOff)) * 1000);
+      const rearGapMm = Math.round((VENUE.floorDepth - (r4.z + r4.dia / 2 + chOff)) * 1000);
 
       document.getElementById('clr-front').textContent = `${frontGapMm.toLocaleString()} mm`;
       document.getElementById('hud-front-gap').textContent = `${frontGapMm.toLocaleString()}mm`;
@@ -1087,7 +1127,7 @@
 
           // Avoid colliding with any table (+ chair margin)
           let collides = false;
-          const tableMargin = state.crowdDensity === 'relaxed' ? 0.42 : 0.34;
+          const tableMargin = Math.max(0.28, getChairOffsetM() - (state.crowdDensity === 'packed' ? 0.14 : 0.06));
           for (let i = 0; i < tables.length; i++) {
             const t = tables[i];
             if (Math.hypot(jx - t.x, jz - t.z) < t.dia / 2 + tableMargin) {
@@ -1128,7 +1168,7 @@
 
     function getSeatedCameraPos(tableId, seatPos = state.seatPosition) {
       const tbl = currentTables.find(t => t.id === tableId) || currentTables[1];
-      const offset = tbl.dia / 2 + 0.26;
+      const offset = tbl.dia / 2 + Math.max(0.22, getChairOffsetM() - 0.18);
       if (seatPos === 'front') return new THREE.Vector3(tbl.x, VENUE.seatedEyeHeight, tbl.z - offset);
       if (seatPos === 'sideL') return new THREE.Vector3(tbl.x - offset, VENUE.seatedEyeHeight, tbl.z);
       if (seatPos === 'sideR') return new THREE.Vector3(tbl.x + offset, VENUE.seatedEyeHeight, tbl.z);
@@ -1295,11 +1335,12 @@
       const baseGuestH = state.guestHeightCm / 100;
       const handsUpThreshold = state.handsUpPct / 100;
 
+      const chOffM = getChairOffsetM();
       GUESTS.forEach((g) => {
-        const h = baseGuestH + (state.heightVariance ? g.heightVariance : 0);
+        const h = g.isChild ? 0.90 : (baseGuestH + (state.heightVariance ? g.heightVariance : 0));
         g.currentHeight = h;
 
-        if (standingSet.has(g.id) && slotPtr < standingSlots.length) {
+        if (!g.isChild && standingSet.has(g.id) && slotPtr < standingSlots.length) {
           g.isStanding = true;
           g.isHandsUp = g.handsUpRand < handsUpThreshold;
           const slot = standingSlots[slotPtr++];
@@ -1322,7 +1363,7 @@
           g.isStanding = false;
           g.isHandsUp = false;
           const tbl = currentTables.find(t => t.id === g.tableId);
-          const r = tbl.dia / 2 + 0.28;
+          const r = tbl.dia / 2 + Math.max(0.18, chOffM - 0.20);
           g.posX = tbl.x + Math.sin(g.angle) * r;
           g.posZ = tbl.z + Math.cos(g.angle) * r;
           const mesh = createHumanMesh({
@@ -1378,7 +1419,7 @@
 
         const base = new THREE.Mesh(
           new THREE.CylinderGeometry(r, r * 0.98, 0.72, 24),
-          t.dia > 1.6 ? clothLarge : clothSmall
+          t.dia >= 1.48 ? clothLarge : clothSmall
         );
         base.position.set(t.x, 0.36, t.z);
         base.castShadow = true;
@@ -1436,20 +1477,49 @@
         const lblBg = t.id === state.selectedTable ? 'rgba(226,199,153,0.95)' : 'rgba(24,26,31,0.82)';
         const lblTxt = t.id === state.selectedTable ? '#181a1f' : '#f5f5f4';
         const lblBorder = state.showHeatmap ? hmBorders[verdict.level] : 'rgba(255,255,255,0.22)';
-        const lbl = makeTextSprite(`${t.id}卓 (${t.seats}名)`, lblBg, lblTxt, 0.66, lblBorder);
+        const seatTxt = t.childSeats ? `${t.id}卓 (8名/子2)` : `${t.id}卓 (${t.seats}名)`;
+        const lbl = makeTextSprite(seatTxt, lblBg, lblTxt, 0.66, lblBorder);
         lbl.position.set(t.x, 1.55, t.z);
         lbl.userData.isDynamicLabel = true;
         labelGroup.add(lbl);
 
-        // Chairs
+        // Official 500x500mm Chairs with visible backrests (clearly showing 6-seat side-wall orientation!)
+        const chairDist = r + chOffM - 0.25; // chair depth is 0.50m, so outer back edge sits exactly at r + chOffM
+        const backMat = new THREE.MeshStandardMaterial({ color: 0x4b4542, roughness: 0.78 });
         for (let s = 0; s < t.seats; s++) {
-          const angle = (s / t.seats) * Math.PI * 2 + Math.PI / t.seats;
-          const cx = t.x + Math.sin(angle) * (r + 0.26);
-          const cz = t.z + Math.cos(angle) * (r + 0.26);
-          const chair = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.44, 0.38), chairMat);
-          chair.position.set(cx, 0.22, cz);
-          chair.rotation.y = angle;
-          tablesGroup.add(chair);
+          const isChildChair = t.id === 'L' && s >= 6;
+          let angle;
+          if (t.seats === 6) angle = (s / 6) * Math.PI * 2 + Math.PI / 6;
+          else if (t.seats === 7) angle = (s / 7) * Math.PI * 2;
+          else angle = (s / t.seats) * Math.PI * 2 + Math.PI / t.seats;
+
+          const cw = isChildChair ? 0.38 : 0.50;
+          const cd = isChildChair ? 0.38 : 0.50;
+          const cx = t.x + Math.sin(angle) * chairDist;
+          const cz = t.z + Math.cos(angle) * chairDist;
+
+          const chGrp = new THREE.Group();
+          chGrp.position.set(cx, 0, cz);
+          chGrp.rotation.y = angle;
+
+          // Seat cushion (500x500mm)
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.06, cd), chairMat);
+          seat.position.set(0, 0.43, 0);
+          seat.castShadow = true;
+          chGrp.add(seat);
+
+          // Base/legs block
+          const baseLegs = new THREE.Mesh(new THREE.BoxGeometry(cw * 0.86, 0.40, cd * 0.86), chairMat);
+          baseLegs.position.set(0, 0.20, 0);
+          chGrp.add(baseLegs);
+
+          // Backrest on outer edge (+Z in local rotated space = away from table center)
+          const backrest = new THREE.Mesh(new THREE.BoxGeometry(cw, 0.40, 0.055), backMat);
+          backrest.position.set(0, 0.65, cd / 2 - 0.028);
+          backrest.castShadow = true;
+          chGrp.add(backrest);
+
+          tablesGroup.add(chGrp);
         }
       });
 
@@ -1916,6 +1986,20 @@
       });
     });
 
+    document.querySelectorAll('.chairpull-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.chairPullMode = btn.dataset.chairpull;
+        document.querySelectorAll('.chairpull-btn').forEach((b) => {
+          const active = b.dataset.chairpull === state.chairPullMode;
+          b.className = 'chairpull-btn py-1 rounded-lg text-[10px] transition-colors ' +
+            (active ? 'bg-amber-200 text-stone-900 font-semibold' : 'text-stone-300 font-medium hover:bg-stone-800');
+        });
+        document.getElementById('chair-pull-desc').textContent = CHAIR_PULL_SPECS[state.chairPullMode].desc;
+        rebuildScene();
+        updateCameraTransform();
+      });
+    });
+
     const guestHeightSlider = document.getElementById('guest-height-slider');
     const guestHeightVal = document.getElementById('guest-height-val');
     guestHeightSlider.addEventListener('input', (e) => {
@@ -1994,6 +2078,7 @@
       document.querySelector('[data-source="even"]').click();
       document.querySelector('[data-shape="center"]').click();
       document.querySelector('[data-shiftmode="all"]').click();
+      document.querySelector('[data-chairpull="standard"]').click();
       document.querySelector('[data-seatpos="back"]').click();
       syncPipVisibility();
       applyCameraMode('orbit');
